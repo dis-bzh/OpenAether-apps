@@ -71,6 +71,7 @@ spec:
     - name: external-secrets
     - name: external-secrets-stores  # ClusterSecretStore openbao (#38)
     - name: cert-manager  # the Barman Cloud plugin's mTLS certificates (Issuer + Certificate in cnpg-system)
+    - name: cnpg-ca  # ClusterIssuer cnpg-ca: the server certificates of zitadel-db and grafana-db (apps #78)
     - name: platform-local-path-provisioner  # clusters zitadel-db/grafana-db en storageClass local-path-retain
     # applied early, not waited for (wait: false): the PostgreSQL images are pulled while cnpg waits for the rest
     - name: cnpg-image-prepull

@@ -44,6 +44,10 @@ spec:
     # HA comes from the 3 CNPG instances, not from the storage.
     storageClass: local-path-retain
     size: 5Gi
+  # Server certificate issued by cnpg-ca (apps #78, step 2), see cluster.yaml. Rollback: remove this block.
+  certificates:
+    serverTLSSecret: grafana-db-server-tls
+    serverCASecret: grafana-db-server-tls
   # Connexion Grafana: user grafana, base grafana.
   # The postgres superuser is managed by CNPG (auto-generated secret).
   bootstrap:

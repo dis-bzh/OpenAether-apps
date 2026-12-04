@@ -37,6 +37,7 @@ spec:
     - name: cert-manager
     - name: istio
     - name: cnpg
+    - name: cnpg-ca  # ConfigMap cnpg-ca-bundle (Grafana verify-full, apps #78)
     - name: external-secrets
     - name: external-secrets-stores  # ClusterSecretStore openbao (#38)
     - name: platform-local-path-provisioner  # Loki + VMCluster en storageClass local-path

@@ -5,3 +5,4 @@ kind: Kustomization
 # without cert-manager (the DAG is composable).
 resources:
   - restrict-openbao-ca-issuer.yaml
+  - restrict-cnpg-ca-issuer.yaml
