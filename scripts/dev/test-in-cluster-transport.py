@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """In-cluster transport and network-policy hygiene (B25, static rung: reads manifests, proves nothing about a cluster).
 
-Zitadel and Grafana reach CNPG with TLS (`require`), Istio states its TLS floor, pods are denied the cloud metadata
+Zitadel and Grafana reach CNPG with TLS (`verify-full` against the cnpg-ca bundle, apps #78 step 2), Istio states its TLS floor, pods are denied the cloud metadata
 endpoints, the cert-manager egress rule names no ACME host while no issuer is ACME, and the ready-made same-namespace allow
 (apps/components/allow-same-namespace) renders what the default-deny header says it is (apps #112).
 """
@@ -27,12 +27,21 @@ def load(rel):
     return [d for d in yaml.safe_load_all((REPO / rel).read_text()) if d]
 
 
-zit = next(d for d in load("apps/base/identity/zitadel/helmrelease.yaml") if d["kind"] == "HelmRelease")["spec"]["values"]["zitadel"]["configmapConfig"]["Database"]["Postgres"]
+zvals = next(d for d in load("apps/base/identity/zitadel/helmrelease.yaml") if d["kind"] == "HelmRelease")["spec"]["values"]
+zit = zvals["zitadel"]["configmapConfig"]["Database"]["Postgres"]
+mounts = {m["mountPath"] for m in zvals.get("extraVolumeMounts", [])}
 for who in ("User", "Admin"):
-    check(f"zitadel {who} database SSL mode is require", zit[who]["SSL"]["Mode"] == "require")
+    ssl = zit[who]["SSL"]
+    check(f"zitadel {who} database SSL mode is verify-full", ssl["Mode"] == "verify-full")
+    # a verify-full with no CA mounted at that path fails every connection, so the path must be a mount of the cnpg-ca bundle
+    check(f"zitadel {who} RootCert is under a mounted cnpg-ca bundle", any(ssl.get("RootCert", "").startswith(m + "/") for m in mounts))
+check("zitadel mounts the cnpg-ca-bundle ConfigMap", any(v.get("configMap", {}).get("name") == "cnpg-ca-bundle" for v in zvals.get("extraVolumes", [])))
 
 graf = next(d for d in load("apps/base/observability/grafana.yaml") if d.get("kind") == "HelmRelease")
-check("grafana ssl_mode is require", graf["spec"]["values"]["grafana.ini"]["database"]["ssl_mode"] == "require")
+gdb = graf["spec"]["values"]["grafana.ini"]["database"]
+check("grafana ssl_mode is verify-full", gdb["ssl_mode"] == "verify-full")
+gm = graf["spec"]["values"].get("extraConfigmapMounts", [])
+check("grafana ca_cert_path is under a mounted cnpg-ca-bundle", any(m.get("configMap") == "cnpg-ca-bundle" and gdb.get("ca_cert_path", "").startswith(m["mountPath"] + "/") for m in gm))
 
 istio = next(d for d in load("apps/base/istio/istiod.yaml") if d.get("kind") == "HelmRelease" and d["metadata"]["name"] == "istiod")
 # tlsDefaults.minProtocolVersion is inert (the field covers non-ISTIO_MUTUAL traffic and only ecdhCurves/cipherSuites);
