@@ -16,6 +16,7 @@ resources:
   - networkpolicy.yaml
   - pdb.yaml
   - networkpolicy-db-restricted.yaml
+  - server-certs.yaml
   - cluster.yaml
   - secret.yaml
   - grafana-db-cluster.yaml

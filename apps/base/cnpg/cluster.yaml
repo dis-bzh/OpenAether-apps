@@ -64,6 +64,13 @@ spec:
     limits:
       memory: 1Gi
 
+  # Server certificate issued by cnpg-ca (apps #78, step 2): clients verify it with the cnpg-ca-bundle ConfigMap.
+  # serverCASecret is the same Secret (cert-manager writes ca.crt next to the leaf). Rollback: remove this block and the
+  # client side goes back to `require`; CNPG then generates its own self-signed CA again.
+  certificates:
+    serverTLSSecret: zitadel-db-server-tls
+    serverCASecret: zitadel-db-server-tls
+
   # Bootstrap from SQL (create DB/User if needed)
   bootstrap:
     initdb:

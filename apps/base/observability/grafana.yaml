@@ -71,6 +71,12 @@ spec:
       existingSecret: grafana-admin
       userKey: admin-user
       passwordKey: admin-password
+    # The CNPG CA, published by trust-manager into this namespace (Bundle cnpg-ca-bundle).
+    extraConfigmapMounts:
+      - name: cnpg-ca
+        mountPath: /etc/cnpg-ca
+        configMap: cnpg-ca-bundle
+        readOnly: true
     # CNPG PostgreSQL for the HA session store (required when replicas > 1).
     grafana.ini:
       database:
@@ -79,8 +85,9 @@ spec:
         name: grafana
         user: grafana
         password: "$__env{GF_DATABASE_PASSWORD}"
-        # CNPG serves TLS: encrypted, server not authenticated (no CA mounted). Rollback: disable.
-        ssl_mode: require
+        # verify-full against the cnpg-ca Bundle (extraConfigmapMounts below; apps #78, step 2). Rollback: `require`.
+        ssl_mode: verify-full
+        ca_cert_path: /etc/cnpg-ca/ca.crt
         # A failover leaves pooled connections dead: bound the pool and recycle in minutes, not the 4 h default
         # (conn_max_lifetime is in seconds). docs/database-failover-clients.md.
         max_open_conn: 20

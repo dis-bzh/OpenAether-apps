@@ -1,0 +1,93 @@
+# yamllint disable rule:line-length
+# Server certificates of the CNPG clusters, issued by the cnpg-ca ClusterIssuer (apps #78, step 2) so that clients can use
+# sslmode=verify-full with the Bundle `cnpg-ca-bundle`. DRAFT: not proven on a cluster; see docs/database-tls.md.
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zitadel-db-server
+  namespace: foundation-databases
+  labels:
+    openaether.io/managed: "true"
+    openaether.io/component: cnpg-server-tls
+spec:
+  secretName: zitadel-db-server-tls
+  # CNPG reloads the instances when a Secret carrying this label changes: that is how a renewed leaf reaches PostgreSQL.
+  secretTemplate:
+    labels:
+      cnpg.io/reload: ""
+  commonName: zitadel-db-rw
+  usages: [digital signature, key encipherment, server auth]
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  # Every name a client may use, short forms included (Grafana connects to <name>-rw.foundation-databases): verify-full compares the
+  # host the client dialled with these.
+  dnsNames:
+    - zitadel-db-rw
+    - zitadel-db-rw.foundation-databases
+    - zitadel-db-rw.foundation-databases.svc
+    - zitadel-db-rw.foundation-databases.svc.cluster.local
+    - zitadel-db-ro
+    - zitadel-db-ro.foundation-databases
+    - zitadel-db-ro.foundation-databases.svc
+    - zitadel-db-ro.foundation-databases.svc.cluster.local
+    - zitadel-db-r
+    - zitadel-db-r.foundation-databases
+    - zitadel-db-r.foundation-databases.svc
+    - zitadel-db-r.foundation-databases.svc.cluster.local
+    - zitadel-db-pooler-rw
+    - zitadel-db-pooler-rw.foundation-databases
+    - zitadel-db-pooler-rw.foundation-databases.svc
+    - zitadel-db-pooler-rw.foundation-databases.svc.cluster.local
+  issuerRef:
+    name: cnpg-ca
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: grafana-db-server
+  namespace: foundation-databases
+  labels:
+    openaether.io/managed: "true"
+    openaether.io/component: cnpg-server-tls
+spec:
+  secretName: grafana-db-server-tls
+  # CNPG reloads the instances when a Secret carrying this label changes: that is how a renewed leaf reaches PostgreSQL.
+  secretTemplate:
+    labels:
+      cnpg.io/reload: ""
+  commonName: grafana-db-rw
+  usages: [digital signature, key encipherment, server auth]
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  # Every name a client may use, short forms included (Grafana connects to <name>-rw.foundation-databases): verify-full compares the
+  # host the client dialled with these.
+  dnsNames:
+    - grafana-db-rw
+    - grafana-db-rw.foundation-databases
+    - grafana-db-rw.foundation-databases.svc
+    - grafana-db-rw.foundation-databases.svc.cluster.local
+    - grafana-db-ro
+    - grafana-db-ro.foundation-databases
+    - grafana-db-ro.foundation-databases.svc
+    - grafana-db-ro.foundation-databases.svc.cluster.local
+    - grafana-db-r
+    - grafana-db-r.foundation-databases
+    - grafana-db-r.foundation-databases.svc
+    - grafana-db-r.foundation-databases.svc.cluster.local
+    - grafana-db-pooler-rw
+    - grafana-db-pooler-rw.foundation-databases
+    - grafana-db-pooler-rw.foundation-databases.svc
+    - grafana-db-pooler-rw.foundation-databases.svc.cluster.local
+  issuerRef:
+    name: cnpg-ca
+    kind: ClusterIssuer

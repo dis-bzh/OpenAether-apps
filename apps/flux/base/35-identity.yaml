@@ -24,6 +24,7 @@ spec:
   wait: false
   dependsOn:
     - name: cnpg               # backend Postgres zitadel-db
+    - name: cnpg-ca            # ConfigMap cnpg-ca-bundle (verify-full, apps #78)
     - name: external-secrets   # masterkey + password DB
     - name: istio              # mesh ambient (services-identity)
     - name: services-gateway   # HTTPRoute → openaether-gateway
