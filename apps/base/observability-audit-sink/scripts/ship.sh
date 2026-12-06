@@ -10,7 +10,8 @@
 #   - Whole lines only: a chunk ends at a newline unless the file was rotated (then the last chunk ends at EOF and carries `eof`).
 #   - Nothing is buffered here: the buffer is the apiserver's own rotated files. A file that disappears before it was shipped is
 #     recorded as an explicit gap snapshot (oa-gap), never silently skipped.
-#   - restic runs with --no-lock: it never deletes a lock object, so the key pair needs no delete right at all.
+#   - restic runs with --no-lock, yet `restic backup` still takes and removes its own lock (0.6.0 lab, F2): the pair may delete
+#     <prefix>/*/locks/* and nothing else (infra backup-key-recipe.sh), and the checks ignore the markers left there.
 # One repository per node and UTC day: $RESTIC_REPO_BASE/<node>/<YYYY-MM-DD>. Tags on every snapshot: node=<node> and
 # oa-pos=<inode>:<from>:<to>[:eof]  (a range of bytes of one file; `to` of one chunk is `from` of the next). A snapshot with from = to
 # is a marker (the end of a file already shipped): its content is a word, not audit bytes.
