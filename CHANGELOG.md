@@ -17,6 +17,8 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
+- **DRAFT, not merged before a lab: Zitadel and Grafana on `verify-full` against the CNPG CA** (#78, step 2). Server certificates for `zitadel-db` and `grafana-db` from `ClusterIssuer/cnpg-ca`, the CA Bundle mounted by both clients, `cnpg`/`identity`/`observability` depend on `cnpg-ca`, `restrict-cnpg-ca-issuer` (Audit) reports other users of the issuer. Rung: mocked (kustomize builds, DAG, collision and consumer checks); **not proven:** every point of `docs/database-tls.md` that needs a cluster, the chart value names were read in the Zitadel chart 10.4.0 but not rendered. #78 stays open.
+
 ## [0.5.2] — 2026-12-04
 
 Fix release of 0.5.1 (paired with OpenAether-infra 0.5.2). Scope reduced by the owner to what is proven plus code checked without a cluster: what needs a lab and did not get one is marked **not proven** and does not block the release. Cloud reading of this set: OVH (2026-12-01 and 2026-12-03, 3 CP + 3 W, apps `3e73756`, the release code) installed it with every Kustomization Ready (46/46) and the two idle csi-snapshotter pods wrote no error line in 10 min; Scaleway (2026-11-18, apps `c1f8b48`, before most entries below) installed with 43/43 Ready. Each once. No claim that a new feature below does its job on a cluster: see each entry. Known open: during a control-plane roll on Scaleway (2026-11-18) the longest API gap was about 55 s, against 1 s on OVH (2026-12-03) and 2 to 8 s measured earlier (infra #42, different probes and roll types). No upgrade of a 0.5.1 cluster to these tags was run.

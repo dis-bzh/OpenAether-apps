@@ -39,4 +39,20 @@ for name, docs, want in cases:
     ok = (not errs) if want is None else any(want in e for e in errs)
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f" -> {errs}"))
     bad += not ok
+# the second guard (cnpg-ca): same rules, other issuer and policy name
+def cnpg_policy(ns):
+    n, d = policy(ns)
+    d["metadata"]["name"] = "restrict-cnpg-ca-issuer"
+    return (n, d)
+
+
+for name, docs, want in [
+    ("cnpg-ca: consistent set passes", [cert("a", issuer="cnpg-ca"), cnpg_policy(["a"])], None),
+    ("cnpg-ca: a consumer outside the policy is flagged", [cert("a", issuer="cnpg-ca"), cert("c", issuer="cnpg-ca"), cnpg_policy(["a"])], "excludes ['a']"),
+    ("cnpg-ca: the other issuer's policy is not enough", [cert("a", issuer="cnpg-ca"), policy(["a"])], "no ClusterPolicy"),
+]:
+    errs = chk.check(docs, "cnpg-ca", "restrict-cnpg-ca-issuer")
+    ok = (not errs) if want is None else any(want in e for e in errs)
+    print(("ok   " if ok else "FAIL ") + name + ("" if ok else f" -> {errs}"))
+    bad += not ok
 sys.exit(1 if bad else 0)

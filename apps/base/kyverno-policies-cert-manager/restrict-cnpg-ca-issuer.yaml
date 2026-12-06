@@ -1,0 +1,45 @@
+# yamllint disable rule:line-length
+# Audit-only guard on the cnpg-ca ClusterIssuer (apps #78 step 2, same shape and reasons as restrict-openbao-ca-issuer, which
+# explains failurePolicy Ignore and CREATE/UPDATE only). Only foundation-databases holds the server certificates of the CNPG
+# clusters. The excluded namespaces MUST equal the real consumers (scripts/check-openbao-ca-consumers.py).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-cnpg-ca-issuer
+  annotations:
+    policies.kyverno.io/title: Restrict the cnpg-ca ClusterIssuer to the database namespace
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/subject: Certificate
+    policies.kyverno.io/description: >-
+      Only foundation-databases may request a certificate from the cnpg-ca ClusterIssuer.
+spec:
+  validationFailureAction: Audit
+  failurePolicy: Ignore
+  background: false
+  rules:
+    - name: cnpg-ca-consumers-only
+      match:
+        any:
+          - resources:
+              kinds:
+                - cert-manager.io/v1/Certificate
+                - cert-manager.io/v1/CertificateRequest
+              operations:
+                - CREATE
+                - UPDATE
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - foundation-databases
+      preconditions:
+        all:
+          - key: "{{ request.object.spec.issuerRef.name || '' }}"
+            operator: Equals
+            value: cnpg-ca
+          - key: "{{ request.object.spec.issuerRef.kind || '' }}"
+            operator: Equals
+            value: ClusterIssuer
+      validate:
+        message: "The cnpg-ca ClusterIssuer is reserved for the CNPG server certificates (foundation-databases)."
+        deny: {}

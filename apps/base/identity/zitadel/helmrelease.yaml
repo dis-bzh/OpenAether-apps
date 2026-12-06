@@ -224,13 +224,15 @@ spec:
             User:
               Username: zitadel
               SSL:
-                # `require` = encrypted, server not authenticated: CNPG serves TLS (self-signed CA) and
-                # needs no CA mounted. verify-full is a later step. Rollback: `disable`.
-                Mode: require
+                # verify-full against the cnpg-ca Bundle mounted below (apps #78, step 2). Zitadel reads the CA once at
+                # startup: a CA change needs a restart. Rollback: `require` (drop RootCert).
+                Mode: verify-full
+                RootCert: /etc/cnpg-ca/ca.crt
             Admin:
               Username: zitadel
               SSL:
-                Mode: require
+                Mode: verify-full
+                RootCert: /etc/cnpg-ca/ca.crt
 
         # ── Authentication policy (ANSSI PA-079, PG-078, docs/zitadel-hardening.md) ─────────────────────────────
         # TWO scopes, and the difference is the whole risk of this block:
@@ -305,6 +307,17 @@ spec:
           Access:
             Stdout:
               Enabled: true
+
+    # The CNPG CA, published by trust-manager (Bundle cnpg-ca-bundle) into this namespace. The chart applies the
+    # top-level extraVolumes to the Deployment AND the init/setup Jobs, which dial the database too.
+    extraVolumes:
+      - name: cnpg-ca
+        configMap:
+          name: cnpg-ca-bundle
+    extraVolumeMounts:
+      - name: cnpg-ca
+        mountPath: /etc/cnpg-ca
+        readOnly: true
 
     # init/setup Jobs (schema + key creation). Enabled by default.
     # Images at the chart defaults (see the Images block at the top of the values).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check-openbao-ca-consumers.py — the Audit policy names exactly the namespaces that use the openbao-ca ClusterIssuer.
+"""check-openbao-ca-consumers.py — each Audit policy names exactly the namespaces that use its internal-CA ClusterIssuer (openbao-ca, cnpg-ca).
 
 A Certificate or CertificateRequest that references ClusterIssuer/openbao-ca from a namespace the policy
 `restrict-openbao-ca-issuer` does not exclude would be reported on every cluster; a namespace excluded without
@@ -18,10 +18,12 @@ esns = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(esns)
 
 ISSUER, POLICY = "openbao-ca", "restrict-openbao-ca-issuer"
+# (issuer, policy): the policy of an issuer is the one that lists its consumers (apps #73, #78)
+GUARDS = [(ISSUER, POLICY), ("cnpg-ca", "restrict-cnpg-ca-issuer")]
 KINDS = {"Certificate", "CertificateRequest"}
 
 
-def check(docs):
+def check(docs, ISSUER=ISSUER, POLICY=POLICY):
     docs = [(p, d) for p, d in docs if isinstance(d, dict) and d.get("kind")]
     errors, used = [], set()
     for p, d in docs:
@@ -56,13 +58,14 @@ def main():
             errors.append(f"{path}: build failed: {err.strip()}")
             continue
         docs += [(path, o) for o in objs or []]
-    errors += check(docs)
+    for issuer, policy in GUARDS:
+        errors += check(docs, issuer, policy)
     if errors:
         print(f"{len(errors)} problem(s):", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         sys.exit(1)
-    print(f"OK — the namespaces that use ClusterIssuer/{ISSUER} are exactly the ones {POLICY} allows.")
+    print("OK — " + "; ".join(f"the namespaces that use ClusterIssuer/{i} are exactly the ones {p} allows" for i, p in GUARDS) + ".")
 
 
 if __name__ == "__main__":
