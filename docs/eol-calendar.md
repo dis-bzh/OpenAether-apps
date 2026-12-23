@@ -33,7 +33,7 @@ or a vendored dump has no row.
 | cluster-api-operator (`cluster-api-operator`) | 0.29.0 | cluster-api-operator 0.29.0 | unknown |  | 2026-12-14 |
 | minio (`storage`) | 5.2.0 | MinIO RELEASE.2024-04-18 (chart appVersion) | unsupported | 2026-12-31 | 2026-12-14 |
 | Kyverno (vendored dump) (`kyverno`) | 1.19.1 | Kyverno 1.19 | not-yet |  | 2026-12-14 |
-| CloudNativePG operator (vendored dump) (`cnpg`) | 1.30.1 | CNPG 1.30 | not-yet |  | 2026-12-14 |
+| CloudNativePG operator (vendored dump) (`cnpg`) | 1.31.0 | CNPG 1.31 | not-yet |  | 2027-03-01 |
 | CNPG Barman Cloud plugin (vendored dump) (`cnpg`) | 0.16.0 | plugin-barman-cloud 0.x | not-yet |  | 2026-12-14 |
 | PostgreSQL (zitadel cluster) (`cnpg`) | 18.6 | PostgreSQL 18 | 2030-11-14 |  | 2026-12-14 |
 | PostgreSQL (grafana cluster) (`cnpg`) | 16.15 | PostgreSQL 16 | 2028-11-09 |  | 2026-12-14 |
