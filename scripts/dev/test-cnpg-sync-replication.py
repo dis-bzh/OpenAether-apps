@@ -29,7 +29,7 @@ def load(path):
     return [d for d in yaml.safe_load_all((REPO / path).read_text()) if d]
 
 
-crd = next(d for d in load("apps/base/cnpg/cnpg-1.30.1.yaml") if d.get("kind") == "CustomResourceDefinition"
+crd = next(d for d in load("apps/base/cnpg/cnpg-1.31.0.yaml") if d.get("kind") == "CustomResourceDefinition"
            and d["metadata"]["name"] == "clusters.postgresql.cnpg.io")
 schema = crd["spec"]["versions"][0]["schema"]["openAPIV3Schema"]["properties"]["spec"]["properties"]
 sync_schema = schema["postgresql"]["properties"]["synchronous"]

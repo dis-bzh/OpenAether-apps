@@ -1,5 +1,5 @@
 5c266194f42473a4484afe4d3eb161e8ad20bc5fd5ed033f50220eb912bdf56f  apps/base/cnpg/barman-cloud-plugin-0.16.0.yaml
-37237f145d8138256ea25ae830f87759255665ff08f8d552fdd8224a5ec032fb  apps/base/cnpg/cnpg-1.30.1.yaml
+8c21ba315125dc9b32f7c7e91dd25afd417b13865d5d4b1fd924b3387a404520  apps/base/cnpg/cnpg-1.31.0.yaml
 880b857449c6c441530b59fb7941095c3baabaafddcd452d29470cd79ee73da1  apps/base/cluster-api-clusters/flux-gotk/gotk-components.yaml
 5738b13511b6dde140f9bb59b6f6831830990b5e9d4643c7f0cb7471fe0f13b3  apps/base/external-secrets/install.yaml
 d3322cb346d3d42dd0f41e230b0d1d7bc5619960e1c36fdac4d9151d724b88e6  apps/base/kyverno/kyverno-1.19.1.yaml

@@ -65,7 +65,7 @@ def problems(clusters, crd_props, files):
 
 def inputs():
     clusters = {p: [d for d in render(p) if d.get("kind") == "Cluster"] for p in BRICKS + PROFILES}
-    crd = next(d for d in yaml.safe_load_all((REPO / "apps/base/cnpg/cnpg-1.30.1.yaml").read_text())
+    crd = next(d for d in yaml.safe_load_all((REPO / "apps/base/cnpg/cnpg-1.31.0.yaml").read_text())
                if d and d.get("kind") == "CustomResourceDefinition" and d["metadata"]["name"] == "clusters.postgresql.cnpg.io")
     props = crd["spec"]["versions"][0]["schema"]["openAPIV3Schema"]["properties"]["spec"]["properties"]
     files = {f: next(d for d in yaml.safe_load_all((REPO / f).read_text()) if d and d.get("kind") == "Cluster")["spec"] for f in CLUSTER_FILES}
