@@ -36,7 +36,7 @@ def render(path):
 
 def crd_schemas():
     out = {}
-    for f in ("apps/base/cnpg/cnpg-1.30.1.yaml", "apps/base/cnpg/barman-cloud-plugin-0.16.0.yaml"):
+    for f in ("apps/base/cnpg/cnpg-1.31.0.yaml", "apps/base/cnpg/barman-cloud-plugin-0.16.0.yaml"):
         for d in yaml.safe_load_all((REPO / f).read_text()):
             if d and d.get("kind") == "CustomResourceDefinition":
                 v = next(v for v in d["spec"]["versions"] if v.get("storage"))
@@ -343,7 +343,7 @@ def main():
                                  "resources": st["spec"]["instanceSidecarConfiguration"]["resources"], "securityContext": sec})
                 pods.append({"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "i-" + p, "namespace": "shop"},
                              "spec": {"securityContext": {"runAsNonRoot": True, "seccompProfile": {"type": "RuntimeDefault"}},
-                                      "initContainers": [{"name": "bootstrap-controller", "image": "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.1",
+                                      "initContainers": [{"name": "bootstrap-controller", "image": "ghcr.io/cloudnative-pg/cloudnative-pg:1.31.0",
                                                           "resources": spec["resources"], "securityContext": sec}],
                                       "containers": cons}})
             for j in jobs.values():

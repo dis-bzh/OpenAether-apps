@@ -41,6 +41,12 @@ misconfigurations:
     paths:
       - apps__base__kyverno.yaml
     statement: "the operator needs these verbs on its own CRDs and cluster resources; upstream release"
+  - id: KSV-0046
+    paths:
+      - apps__base__cnpg.yaml
+    statement: >-
+      CNPG 1.31 ships `cnpg-viewer-role`, an aggregate of the other viewer roles: get/list/watch only (no write verb)
+      on resources `*` of the group postgresql.cnpg.io, i.e. its own CRDs. Upstream release, bound to nobody here
   - id: KSV-0053
     paths:
       - apps__base__cnpg.yaml

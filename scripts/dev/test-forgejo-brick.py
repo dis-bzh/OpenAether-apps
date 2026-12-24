@@ -113,7 +113,7 @@ SC = "longhorn-x2-rwo-forgejo"
 
 def crd_has_immediate():
     """True when the vendored CNPG CRD of ScheduledBackup has spec.immediate (a boolean)."""
-    for d in docs("apps/base/cnpg/cnpg-1.30.1.yaml"):
+    for d in docs("apps/base/cnpg/cnpg-1.31.0.yaml"):
         if d.get("kind") == "CustomResourceDefinition" and d["metadata"]["name"] == "scheduledbackups.postgresql.cnpg.io":
             props = d["spec"]["versions"][0]["schema"]["openAPIV3Schema"]["properties"]["spec"]["properties"]
             return props.get("immediate", {}).get("type") == "boolean"

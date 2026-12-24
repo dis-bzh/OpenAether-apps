@@ -252,17 +252,17 @@ components:
 - id: cnpg-operator
   brick: cnpg
   component: CloudNativePG operator (vendored dump)
-  pin: 1.30.1
-  file: apps/base/cnpg/cnpg-1.30.1.yaml
+  pin: 1.31.0
+  file: apps/base/cnpg/cnpg-1.31.0.yaml
   pattern: image:\s*ghcr\.io/cloudnative-pg/cloudnative-pg:([0-9.]+)
-  cycle: CNPG 1.30
+  cycle: CNPG 1.31
   eol: not-yet
   eol_source: https://github.com/cloudnative-pg/cloudnative-pg/blob/main/docs/src/supported_releases.md
-  note: the project's table lists 1.29 and 1.30 as supported; a minor is supported until 3 months after
-    the next one. Both Clusters now archive through the Barman Cloud plugin (the in-tree barmanObjectStore goes
-    in 1.31), so 1.31 is no longer blocked by it; the hop is still one minor at a time
+  note: the project's table lists 1.30 and 1.31 as supported (1.30 until 2027-03-10); a minor is supported
+    until 3 months after the next one. The in-tree barmanObjectStore is gone in 1.31; both Clusters archive
+    through the Barman Cloud plugin already
   owner: '@vde-dis'
-  next_review: '2026-12-14'
+  next_review: '2027-03-01'
 - id: barman-cloud-plugin
   brick: cnpg
   component: CNPG Barman Cloud plugin (vendored dump)
