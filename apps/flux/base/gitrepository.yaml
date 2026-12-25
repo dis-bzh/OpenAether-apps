@@ -22,8 +22,9 @@ spec:
   url: https://github.com/dis-bzh/OpenAether-apps.git
   ref:
     name: ${GIT_REF:=refs/heads/main}
-    # Supply-chain pin (infra #385): set by the infra side through GIT_COMMIT; "" = follow the ref only (source-controller
-    # ignores an empty commit). The quotes are load-bearing: unquoted, the default renders `commit: null` and the server-side
-    # apply refuses it ("must be of type string"), so a cluster with only git_ref deploys nothing.
+    # Supply-chain pin (infra #385), set by the infra side through GIT_COMMIT; "" follows the ref only
+    # (source-controller ignores an empty commit). The quotes are load-bearing: unquoted, the default
+    # renders `commit: null`, which server-side apply refuses ("must be of type string"), so a cluster
+    # with only git_ref deploys nothing.
     commit: "${GIT_COMMIT:=}"
   timeout: 60s
