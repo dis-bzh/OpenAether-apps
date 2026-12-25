@@ -17,15 +17,13 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
-<<<<<<< HEAD
 ## [0.6.1] — 2026-12-25
 
-Security fix release of 0.6.0 (pairs with OpenAether-infra 0.6.1). Proof: local Talos-in-Docker run and one Scaleway lab on the merged head (cert-manager, External Secrets and cluster-api-operator reached Ready through Flux; kube-state-metrics 9.2.0 was installed by hand with Helm, not by Flux). Not proven: CNPG and observability through Flux in that lab (OpenBao not seeded), a CAPI provider update on an installed provider. Still red, no fixed image found: Forgejo (#267) and Longhorn (#268). No guarantee and no support.
-=======
+Security fix release of 0.6.0 (pairs with OpenAether-infra 0.6.1), plus a fix for a cluster with `git_ref` and no `git_commit`, which deployed nothing in 0.5.2 and 0.6.0 (workaround there: set `git_commit`). Proof: local Talos-in-Docker run and one Scaleway lab on the merged head (cert-manager, External Secrets and cluster-api-operator reached Ready through Flux; kube-state-metrics 9.2.0 was installed by hand with Helm, not by Flux). Not proven: CNPG and observability through Flux in that lab (OpenBao not seeded), a CAPI provider update on an installed provider. Still red, no fixed image found: Forgejo (#267) and Longhorn (#268). No guarantee and no support.
+
 ### Fixed
 
 - **A cluster with only `git_ref` (no `git_commit`) deployed nothing since 0.5.2.** `apps/flux/base/gitrepository.yaml` carried `commit: ${GIT_COMMIT:=}`, which renders `commit: null` when unset, and the server-side apply of the platform Kustomization refuses it (`spec.ref.commit ... must be of type string`). The default is now the literal `""` (`${GIT_COMMIT:=""}`; quoting the whole value does not survive `kustomize build`). Affects 0.5.2 and 0.6.0 for any cluster that sets `git_ref` without `git_commit`; workaround: set `git_commit`. Run on k3s with the real source-controller and kustomize-controller v1.10.3: the old form fails with the error above, the new one gives GitRepository Ready and the platform Kustomization applied (47 Kustomizations created), with and without `git_commit`; a signed tag still verifies with `commit: ""` and an unsigned commit is still refused. The labs of 0.5.2 to 0.6.0 pinned by `git_commit`, so none of them exercised the default. `test-git-verify.py` now reads the kustomize output and fails on the old form.
->>>>>>> origin/main
 
 ### Security
 
