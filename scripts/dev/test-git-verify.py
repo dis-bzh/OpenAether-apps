@@ -49,8 +49,15 @@ def gitrepos(docs):
 
 # Commit pin (infra #385): the source keeps ref.commit as a substitution that defaults to empty, so an infra side that sets GIT_COMMIT
 # is not undone at the first reconcile, and one that does not is unchanged. Static: whether Flux reads an empty commit as unset is a lab question.
-gr = yaml.safe_load((REPO / "apps/flux/base/gitrepository.yaml").read_text().split("\n---\n", 1)[1])
-check("the base GitRepository carries ref.commit as ${GIT_COMMIT:=} (empty by default)", gr["spec"]["ref"].get("commit") == "${GIT_COMMIT:=}", gr["spec"]["ref"])
+# The check reads what `kustomize build` emits, not the source file: the build drops YAML quotes, which is how a quoted empty default
+# ("${GIT_COMMIT:=}") still rendered `commit: null` on a real cluster (server-side apply refused it, 2026-12-25).
+# Flux substitutes the default text as is, so the default must be the two characters `""`: unset gives `commit: ""`, set gives the SHA.
+gr = gitrepos(render(REPO / "apps/flux/base"))[0]
+commit = gr["spec"]["ref"].get("commit")
+check('the base GitRepository carries ref.commit as ${GIT_COMMIT:=""}', commit == '${GIT_COMMIT:=""}', commit)
+for label, value in (("unset", '""'), ("set", "0123456789abcdef0123456789abcdef01234567")):
+    got = yaml.safe_load("commit: " + value)["commit"]
+    check(f"GIT_COMMIT {label}: ref.commit renders as a string, not null", isinstance(got, str), repr(got))
 
 for name in ("base", "workload", "management"):
     path = REPO / "apps/flux" / name
