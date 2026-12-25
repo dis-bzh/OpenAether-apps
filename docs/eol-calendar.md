@@ -17,7 +17,7 @@ or a vendored dump has no row.
 | Istio control plane (`istio`) | 1.31.3 | Istio 1.31 | 2027-02-28 |  | 2026-12-14 |
 | Istio CNI (`istio`) | 1.31.3 | Istio 1.31 | 2027-02-28 |  | 2026-12-14 |
 | Istio ztunnel (`istio`) | 1.31.3 | Istio 1.31 | 2027-02-28 |  | 2026-12-14 |
-| cert-manager (`cert-manager`) | v1.21.2 | cert-manager 1.21 | not-yet |  | 2026-12-14 |
+| cert-manager (`cert-manager`) | v1.21.4 | cert-manager 1.21 | not-yet |  | 2026-12-14 |
 | trust-manager (`trust-manager`) | v0.26.0 | trust-manager 0.26 | unknown |  | 2026-12-14 |
 | longhorn (`storage`) | 1.12.2 | Longhorn 1.12 | 2027-08-14 |  | 2026-12-14 |
 | grafana (`observability`) | 14.0.1 | Grafana 13.2 (chart appVersion) | 2027-05-18 |  | 2026-12-14 |
@@ -27,17 +27,17 @@ or a vendored dump has no row.
 | zitadel (`identity`) | 10.4.0 | Zitadel v4.20.1 (image override; chart appVersion is v4.19.2) | unknown |  | 2026-12-14 |
 | forgejo (git forge, dogfooding V1) (`forgejo`) | 17.3.2 | Forgejo 15.0 (LTS; chart appVersion 15.0.11) | 2027-07-15 |  | 2026-12-14 |
 | victoria-metrics-operator (`observability`) | 0.68.1 | VictoriaMetrics operator v0.75.0 (chart appVersion) | unknown |  | 2026-12-14 |
-| kube-state-metrics (`observability`) | 8.6.0 | kube-state-metrics 2.20.0 (chart appVersion) | unknown |  | 2026-12-14 |
+| kube-state-metrics (`observability`) | 9.2.0 | kube-state-metrics 2.21.0 (chart appVersion) | unknown |  | 2026-12-14 |
 | prometheus-node-exporter (`observability`) | 4.60.0 | node_exporter 1.12.1 (chart appVersion) | unknown |  | 2026-12-14 |
 | metrics-server (`platform`) | 3.14.0 | metrics-server 0.9.0 (chart appVersion) | unknown |  | 2026-12-14 |
-| cluster-api-operator (`cluster-api-operator`) | 0.29.0 | cluster-api-operator 0.29.0 | unknown |  | 2026-12-14 |
+| cluster-api-operator (`cluster-api-operator`) | 0.30.1 | cluster-api-operator 0.30.1 | unknown |  | 2026-12-14 |
 | minio (`storage`) | 5.2.0 | MinIO RELEASE.2024-04-18 (chart appVersion) | unsupported | 2026-12-31 | 2026-12-14 |
 | Kyverno (vendored dump) (`kyverno`) | 1.19.1 | Kyverno 1.19 | not-yet |  | 2026-12-14 |
 | CloudNativePG operator (vendored dump) (`cnpg`) | 1.31.0 | CNPG 1.31 | not-yet |  | 2027-03-01 |
 | CNPG Barman Cloud plugin (vendored dump) (`cnpg`) | 0.16.0 | plugin-barman-cloud 0.x | not-yet |  | 2026-12-14 |
 | PostgreSQL (zitadel cluster) (`cnpg`) | 18.6 | PostgreSQL 18 | 2030-11-14 |  | 2026-12-14 |
 | PostgreSQL (grafana cluster) (`cnpg`) | 16.15 | PostgreSQL 16 | 2028-11-09 |  | 2026-12-14 |
-| External Secrets Operator (vendored dump) (`external-secrets`) | 2.13.0 | ESO v2.13 | unknown |  | 2026-12-14 |
+| External Secrets Operator (vendored dump) (`external-secrets`) | 2.15.0 | ESO v2.15 | unknown |  | 2026-12-14 |
 | OpenStack Resource Controller (vendored dump) (`orc`) | 2.6.0 | ORC v2.6 | unknown |  | 2026-12-14 |
 | CSI external-snapshotter CRDs (vendored dump, CRDs only) (`storage`) | 8.6.0 | external-snapshotter v8.6 | unknown |  | 2026-12-14 |
 | Gateway API CRDs (vendored dump) (`platform/gateway-api`) | 1.6.0 | Gateway API v1.6 | unknown |  | 2026-12-14 |

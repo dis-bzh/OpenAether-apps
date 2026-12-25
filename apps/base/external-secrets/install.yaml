@@ -7,10 +7,10 @@ metadata:
   namespace: external-secrets
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 
 ---
@@ -21,10 +21,10 @@ metadata:
   name: external-secrets
   namespace: external-secrets
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 
 ---
@@ -36,10 +36,10 @@ metadata:
   namespace: external-secrets
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 
 ---
@@ -51,10 +51,10 @@ metadata:
   namespace: external-secrets
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
 
@@ -64,7 +64,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: acraccesstokens.generators.external-secrets.io
@@ -275,7 +275,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: beyondtrustworkloadcredentialsdynamicsecrets.generators.external-secrets.io
@@ -490,7 +490,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: cloudsmithaccesstokens.generators.external-secrets.io
@@ -585,7 +585,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: clusterexternalsecrets.external-secrets.io
@@ -2221,7 +2221,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: clustergenerators.generators.external-secrets.io
@@ -2998,7 +2998,34 @@ spec:
                       description: GithubAccessTokenSpec defines the desired state to generate a GitHub access token.
                       properties:
                         appID:
+                          description: AppID is the GitHub App ID. Exactly one of AppID or AppIDRef must be set.
                           type: string
+                        appIDRef:
+                          description: AppIDRef references a secret key containing the GitHub App ID. Exactly one of AppID or AppIDRef must be set.
+                          properties:
+                            key:
+                              description: |-
+                                A key in the referenced Secret.
+                                Some instances of this field may be defaulted, in others it may be required.
+                              maxLength: 253
+                              minLength: 1
+                              pattern: ^[-._a-zA-Z0-9]+$
+                              type: string
+                            name:
+                              description: The name of the Secret resource being referred to.
+                              maxLength: 253
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                              type: string
+                            namespace:
+                              description: |-
+                                The namespace of the Secret resource being referred to.
+                                Ignored if referent is not cluster-scoped, otherwise defaults to the namespace of the referent.
+                              maxLength: 63
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                              type: string
+                          type: object
                         auth:
                           description: Auth configures how ESO authenticates with a Github instance.
                           properties:
@@ -3040,7 +3067,36 @@ spec:
                             - privateKey
                           type: object
                         installID:
+                          description: InstallID is the GitHub App installation ID. Exactly one of InstallID or InstallIDRef must be set.
                           type: string
+                        installIDRef:
+                          description: |-
+                            InstallIDRef references a secret key containing the GitHub App installation ID. Exactly one of InstallID or
+                            InstallIDRef must be set.
+                          properties:
+                            key:
+                              description: |-
+                                A key in the referenced Secret.
+                                Some instances of this field may be defaulted, in others it may be required.
+                              maxLength: 253
+                              minLength: 1
+                              pattern: ^[-._a-zA-Z0-9]+$
+                              type: string
+                            name:
+                              description: The name of the Secret resource being referred to.
+                              maxLength: 253
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                              type: string
+                            namespace:
+                              description: |-
+                                The namespace of the Secret resource being referred to.
+                                Ignored if referent is not cluster-scoped, otherwise defaults to the namespace of the referent.
+                              maxLength: 63
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                              type: string
+                          type: object
                         permissions:
                           additionalProperties:
                             type: string
@@ -3057,10 +3113,13 @@ spec:
                           description: URL configures the GitHub instance URL. Defaults to https://github.com/.
                           type: string
                       required:
-                        - appID
                         - auth
-                        - installID
                       type: object
+                      x-kubernetes-validations:
+                        - message: exactly one of the fields in [appID appIDRef] must be set
+                          rule: (has(self.appID)?1:0)+(has(self.appIDRef)?1:0) == 1
+                        - message: exactly one of the fields in [installID installIDRef] must be set
+                          rule: (has(self.installID)?1:0)+(has(self.installIDRef)?1:0) == 1
                     gitlabDeployTokenSpec:
                       description: GitlabDeployTokenSpec defines the desired state to generate a GitLab deploy token.
                       properties:
@@ -4770,7 +4829,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: clusterpushsecrets.external-secrets.io
@@ -5464,7 +5523,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: clustersecretstores.external-secrets.io
@@ -7800,7 +7859,7 @@ spec:
                         - message: one of auth or authRef is required
                           rule: has(self.auth) || has(self.authRef)
                         - message: at most one of the fields in [auth authRef] may be set
-                          rule: '[has(self.auth),has(self.authRef)].filter(x,x==true).size() <= 1'
+                          rule: (has(self.auth)?1:0)+(has(self.authRef)?1:0) <= 1
                     delinea:
                       description: |-
                         Delinea DevOps Secrets Vault
@@ -9686,13 +9745,13 @@ spec:
                           type: object
                       type: object
                     nebiusmysterybox:
-                      description: NebiusMysterybox configures this store to sync secrets using NebiusMysterybox provider
+                      description: NebiusMysterybox configures this store to sync secrets using the Nebius SecretStash provider
                       properties:
                         apiDomain:
-                          description: NebiusMysterybox API endpoint
+                          description: Nebius SecretStash API endpoint
                           type: string
                         auth:
-                          description: Auth defines parameters to authenticate in MysteryBox
+                          description: Auth defines parameters to authenticate in SecretStash
                           properties:
                             serviceAccountCredsSecretRef:
                               description: |-
@@ -9734,7 +9793,7 @@ spec:
                                   type: string
                               type: object
                             tokenSecretRef:
-                              description: Token authenticates with Nebius Mysterybox by presenting a token.
+                              description: Token authenticates with Nebius SecretStash by presenting a token.
                               properties:
                                 key:
                                   description: |-
@@ -9810,7 +9869,7 @@ spec:
                             - message: exactly one of serviceAccountCredsSecretRef, tokenSecretRef, or workloadIdentity must be set
                               rule: '(has(self.serviceAccountCredsSecretRef) && has(self.serviceAccountCredsSecretRef.name) && size(self.serviceAccountCredsSecretRef.name) > 0 ? 1 : 0) + (has(self.tokenSecretRef) && has(self.tokenSecretRef.name) && size(self.tokenSecretRef.name) > 0 ? 1 : 0) + (has(self.workloadIdentity) ? 1 : 0) == 1'
                         caProvider:
-                          description: The provider for the CA bundle to use to validate NebiusMysterybox server certificate.
+                          description: The provider for the CA bundle to use to validate Nebius SecretStash server certificate.
                           properties:
                             certSecretRef:
                               description: |-
@@ -10124,7 +10183,7 @@ spec:
                       type: object
                       x-kubernetes-validations:
                         - message: at most one of the fields in [vault environment] may be set
-                          rule: '[has(self.vault),has(self.environment)].filter(x,x==true).size() <= 1'
+                          rule: (has(self.vault)?1:0)+(has(self.environment)?1:0) <= 1
                     openBao:
                       description: OpenBao configures this store to sync secrets using the OpenBao provider.
                       properties:
@@ -10216,7 +10275,7 @@ spec:
                               type: object
                               x-kubernetes-validations:
                                 - message: exactly one of the fields in [roleId roleRef] must be set
-                                  rule: '[has(self.roleId),has(self.roleRef)].filter(x,x==true).size() == 1'
+                                  rule: (has(self.roleId)?1:0)+(has(self.roleRef)?1:0) == 1
                             kubernetes:
                               description: |-
                                 Kubernetes authenticates with OpenBao by passing a ServiceAccount
@@ -10303,7 +10362,7 @@ spec:
                               type: object
                               x-kubernetes-validations:
                                 - message: exactly one of the fields in [serviceAccountRef secretRef] must be set
-                                  rule: '[has(self.serviceAccountRef),has(self.secretRef)].filter(x,x==true).size() == 1'
+                                  rule: (has(self.serviceAccountRef)?1:0)+(has(self.secretRef)?1:0) == 1
                             namespace:
                               description: |-
                                 Name of the [OpenBao Namespace] to authenticate to. This can be different
@@ -10394,7 +10453,7 @@ spec:
                           type: object
                           x-kubernetes-validations:
                             - message: exactly one of the fields in [appRole tokenSecretRef userPass kubernetes] must be set
-                              rule: '[has(self.appRole),has(self.tokenSecretRef),has(self.userPass),has(self.kubernetes)].filter(x,x==true).size() == 1'
+                              rule: (has(self.appRole)?1:0)+(has(self.tokenSecretRef)?1:0)+(has(self.userPass)?1:0)+(has(self.kubernetes)?1:0) == 1
                         caBundle:
                           description: |-
                             PEM encoded CA bundle used to validate the OpenBao server certificate. If
@@ -10470,7 +10529,7 @@ spec:
                       type: object
                       x-kubernetes-validations:
                         - message: at most one of the fields in [caBundle caProvider] may be set
-                          rule: '[has(self.caBundle),has(self.caProvider)].filter(x,x==true).size() <= 1'
+                          rule: (has(self.caBundle)?1:0)+(has(self.caProvider)?1:0) <= 1
                     oracle:
                       description: Oracle configures this store to sync secrets using Oracle Vault provider
                       properties:
@@ -17088,7 +17147,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: ecrauthorizationtokens.generators.external-secrets.io
@@ -17285,7 +17344,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: externalsecrets.external-secrets.io
@@ -18690,7 +18749,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: fakes.generators.external-secrets.io
@@ -18758,7 +18817,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: gcraccesstokens.generators.external-secrets.io
@@ -19021,7 +19080,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: generatorstates.generators.external-secrets.io
@@ -19131,7 +19190,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: githubaccesstokens.generators.external-secrets.io
@@ -19173,7 +19232,34 @@ spec:
               description: GithubAccessTokenSpec defines the desired state to generate a GitHub access token.
               properties:
                 appID:
+                  description: AppID is the GitHub App ID. Exactly one of AppID or AppIDRef must be set.
                   type: string
+                appIDRef:
+                  description: AppIDRef references a secret key containing the GitHub App ID. Exactly one of AppID or AppIDRef must be set.
+                  properties:
+                    key:
+                      description: |-
+                        A key in the referenced Secret.
+                        Some instances of this field may be defaulted, in others it may be required.
+                      maxLength: 253
+                      minLength: 1
+                      pattern: ^[-._a-zA-Z0-9]+$
+                      type: string
+                    name:
+                      description: The name of the Secret resource being referred to.
+                      maxLength: 253
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                      type: string
+                    namespace:
+                      description: |-
+                        The namespace of the Secret resource being referred to.
+                        Ignored if referent is not cluster-scoped, otherwise defaults to the namespace of the referent.
+                      maxLength: 63
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                  type: object
                 auth:
                   description: Auth configures how ESO authenticates with a Github instance.
                   properties:
@@ -19215,7 +19301,36 @@ spec:
                     - privateKey
                   type: object
                 installID:
+                  description: InstallID is the GitHub App installation ID. Exactly one of InstallID or InstallIDRef must be set.
                   type: string
+                installIDRef:
+                  description: |-
+                    InstallIDRef references a secret key containing the GitHub App installation ID. Exactly one of InstallID or
+                    InstallIDRef must be set.
+                  properties:
+                    key:
+                      description: |-
+                        A key in the referenced Secret.
+                        Some instances of this field may be defaulted, in others it may be required.
+                      maxLength: 253
+                      minLength: 1
+                      pattern: ^[-._a-zA-Z0-9]+$
+                      type: string
+                    name:
+                      description: The name of the Secret resource being referred to.
+                      maxLength: 253
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                      type: string
+                    namespace:
+                      description: |-
+                        The namespace of the Secret resource being referred to.
+                        Ignored if referent is not cluster-scoped, otherwise defaults to the namespace of the referent.
+                      maxLength: 63
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                  type: object
                 permissions:
                   additionalProperties:
                     type: string
@@ -19232,10 +19347,13 @@ spec:
                   description: URL configures the GitHub instance URL. Defaults to https://github.com/.
                   type: string
               required:
-                - appID
                 - auth
-                - installID
               type: object
+              x-kubernetes-validations:
+                - message: exactly one of the fields in [appID appIDRef] must be set
+                  rule: (has(self.appID)?1:0)+(has(self.appIDRef)?1:0) == 1
+                - message: exactly one of the fields in [installID installIDRef] must be set
+                  rule: (has(self.installID)?1:0)+(has(self.installIDRef)?1:0) == 1
           type: object
       served: true
       storage: true
@@ -19248,7 +19366,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: gitlabdeploytokens.generators.external-secrets.io
@@ -19399,7 +19517,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: grafanas.generators.external-secrets.io
@@ -19541,7 +19659,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: mfas.generators.external-secrets.io
@@ -19636,7 +19754,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: passwords.generators.external-secrets.io
@@ -19761,7 +19879,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: pushsecrets.external-secrets.io
@@ -20415,7 +20533,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: quayaccesstokens.generators.external-secrets.io
@@ -20506,7 +20624,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: secretstores.external-secrets.io
@@ -22842,7 +22960,7 @@ spec:
                         - message: one of auth or authRef is required
                           rule: has(self.auth) || has(self.authRef)
                         - message: at most one of the fields in [auth authRef] may be set
-                          rule: '[has(self.auth),has(self.authRef)].filter(x,x==true).size() <= 1'
+                          rule: (has(self.auth)?1:0)+(has(self.authRef)?1:0) <= 1
                     delinea:
                       description: |-
                         Delinea DevOps Secrets Vault
@@ -24728,13 +24846,13 @@ spec:
                           type: object
                       type: object
                     nebiusmysterybox:
-                      description: NebiusMysterybox configures this store to sync secrets using NebiusMysterybox provider
+                      description: NebiusMysterybox configures this store to sync secrets using the Nebius SecretStash provider
                       properties:
                         apiDomain:
-                          description: NebiusMysterybox API endpoint
+                          description: Nebius SecretStash API endpoint
                           type: string
                         auth:
-                          description: Auth defines parameters to authenticate in MysteryBox
+                          description: Auth defines parameters to authenticate in SecretStash
                           properties:
                             serviceAccountCredsSecretRef:
                               description: |-
@@ -24776,7 +24894,7 @@ spec:
                                   type: string
                               type: object
                             tokenSecretRef:
-                              description: Token authenticates with Nebius Mysterybox by presenting a token.
+                              description: Token authenticates with Nebius SecretStash by presenting a token.
                               properties:
                                 key:
                                   description: |-
@@ -24852,7 +24970,7 @@ spec:
                             - message: exactly one of serviceAccountCredsSecretRef, tokenSecretRef, or workloadIdentity must be set
                               rule: '(has(self.serviceAccountCredsSecretRef) && has(self.serviceAccountCredsSecretRef.name) && size(self.serviceAccountCredsSecretRef.name) > 0 ? 1 : 0) + (has(self.tokenSecretRef) && has(self.tokenSecretRef.name) && size(self.tokenSecretRef.name) > 0 ? 1 : 0) + (has(self.workloadIdentity) ? 1 : 0) == 1'
                         caProvider:
-                          description: The provider for the CA bundle to use to validate NebiusMysterybox server certificate.
+                          description: The provider for the CA bundle to use to validate Nebius SecretStash server certificate.
                           properties:
                             certSecretRef:
                               description: |-
@@ -25166,7 +25284,7 @@ spec:
                       type: object
                       x-kubernetes-validations:
                         - message: at most one of the fields in [vault environment] may be set
-                          rule: '[has(self.vault),has(self.environment)].filter(x,x==true).size() <= 1'
+                          rule: (has(self.vault)?1:0)+(has(self.environment)?1:0) <= 1
                     openBao:
                       description: OpenBao configures this store to sync secrets using the OpenBao provider.
                       properties:
@@ -25258,7 +25376,7 @@ spec:
                               type: object
                               x-kubernetes-validations:
                                 - message: exactly one of the fields in [roleId roleRef] must be set
-                                  rule: '[has(self.roleId),has(self.roleRef)].filter(x,x==true).size() == 1'
+                                  rule: (has(self.roleId)?1:0)+(has(self.roleRef)?1:0) == 1
                             kubernetes:
                               description: |-
                                 Kubernetes authenticates with OpenBao by passing a ServiceAccount
@@ -25345,7 +25463,7 @@ spec:
                               type: object
                               x-kubernetes-validations:
                                 - message: exactly one of the fields in [serviceAccountRef secretRef] must be set
-                                  rule: '[has(self.serviceAccountRef),has(self.secretRef)].filter(x,x==true).size() == 1'
+                                  rule: (has(self.serviceAccountRef)?1:0)+(has(self.secretRef)?1:0) == 1
                             namespace:
                               description: |-
                                 Name of the [OpenBao Namespace] to authenticate to. This can be different
@@ -25436,7 +25554,7 @@ spec:
                           type: object
                           x-kubernetes-validations:
                             - message: exactly one of the fields in [appRole tokenSecretRef userPass kubernetes] must be set
-                              rule: '[has(self.appRole),has(self.tokenSecretRef),has(self.userPass),has(self.kubernetes)].filter(x,x==true).size() == 1'
+                              rule: (has(self.appRole)?1:0)+(has(self.tokenSecretRef)?1:0)+(has(self.userPass)?1:0)+(has(self.kubernetes)?1:0) == 1
                         caBundle:
                           description: |-
                             PEM encoded CA bundle used to validate the OpenBao server certificate. If
@@ -25512,7 +25630,7 @@ spec:
                       type: object
                       x-kubernetes-validations:
                         - message: at most one of the fields in [caBundle caProvider] may be set
-                          rule: '[has(self.caBundle),has(self.caProvider)].filter(x,x==true).size() <= 1'
+                          rule: (has(self.caBundle)?1:0)+(has(self.caProvider)?1:0) <= 1
                     oracle:
                       description: Oracle configures this store to sync secrets using Oracle Vault provider
                       properties:
@@ -32130,7 +32248,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: sshkeys.generators.external-secrets.io
@@ -32204,7 +32322,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: stssessiontokens.generators.external-secrets.io
@@ -32412,7 +32530,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: uuids.generators.external-secrets.io
@@ -32465,7 +32583,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: vaultdynamicsecrets.generators.external-secrets.io
@@ -33484,7 +33602,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   labels:
     external-secrets.io/component: controller
   name: webhooks.generators.external-secrets.io
@@ -33710,10 +33828,10 @@ metadata:
   name: external-secrets-cert-controller
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 rules:
   - apiGroups:
@@ -33810,10 +33928,10 @@ kind: ClusterRole
 metadata:
   name: external-secrets-controller
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 rules:
   - apiGroups:
@@ -33965,10 +34083,10 @@ kind: ClusterRole
 metadata:
   name: external-secrets-view
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     rbac.authorization.k8s.io/aggregate-to-view: "true"
     rbac.authorization.k8s.io/aggregate-to-edit: "true"
@@ -34019,10 +34137,10 @@ kind: ClusterRole
 metadata:
   name: external-secrets-edit
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     rbac.authorization.k8s.io/aggregate-to-edit: "true"
     rbac.authorization.k8s.io/aggregate-to-admin: "true"
@@ -34077,10 +34195,10 @@ metadata:
   name: external-secrets-servicebindings
   labels:
     servicebinding.io/controller: "true"
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 rules:
   - apiGroups:
@@ -34101,10 +34219,10 @@ metadata:
   name: external-secrets-cert-controller
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -34122,10 +34240,10 @@ kind: ClusterRoleBinding
 metadata:
   name: external-secrets-controller
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -34144,10 +34262,10 @@ metadata:
   name: external-secrets-leaderelection
   namespace: external-secrets
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 rules:
   - apiGroups:
@@ -34184,10 +34302,10 @@ metadata:
   name: external-secrets-leaderelection
   namespace: external-secrets
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -34207,10 +34325,10 @@ metadata:
   namespace: external-secrets
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
   
@@ -34234,10 +34352,10 @@ metadata:
   namespace: external-secrets
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-cert-controller
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -34250,10 +34368,10 @@ spec:
     metadata:
       labels:
         
-        helm.sh/chart: external-secrets-2.13.0
+        helm.sh/chart: external-secrets-2.15.0
         app.kubernetes.io/name: external-secrets-cert-controller
         app.kubernetes.io/instance: external-secrets
-        app.kubernetes.io/version: "v2.13.0"
+        app.kubernetes.io/version: "v2.15.0"
         app.kubernetes.io/managed-by: Helm
     spec:
       serviceAccountName: external-secrets-cert-controller
@@ -34271,7 +34389,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: ghcr.io/external-secrets/external-secrets:v2.13.0
+          image: ghcr.io/external-secrets/external-secrets:v2.15.0
           imagePullPolicy: IfNotPresent
           args:
           - certcontroller
@@ -34310,10 +34428,10 @@ metadata:
   name: external-secrets
   namespace: external-secrets
   labels:
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -34325,10 +34443,10 @@ spec:
   template:
     metadata:
       labels:
-        helm.sh/chart: external-secrets-2.13.0
+        helm.sh/chart: external-secrets-2.15.0
         app.kubernetes.io/name: external-secrets
         app.kubernetes.io/instance: external-secrets
-        app.kubernetes.io/version: "v2.13.0"
+        app.kubernetes.io/version: "v2.15.0"
         app.kubernetes.io/managed-by: Helm
     spec:
       serviceAccountName: external-secrets
@@ -34346,7 +34464,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: ghcr.io/external-secrets/external-secrets:v2.13.0
+          image: ghcr.io/external-secrets/external-secrets:v2.15.0
           imagePullPolicy: IfNotPresent
           args:
           - --concurrent=1
@@ -34368,10 +34486,10 @@ metadata:
   namespace: external-secrets
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -34384,10 +34502,10 @@ spec:
     metadata:
       labels:
         
-        helm.sh/chart: external-secrets-2.13.0
+        helm.sh/chart: external-secrets-2.15.0
         app.kubernetes.io/name: external-secrets-webhook
         app.kubernetes.io/instance: external-secrets
-        app.kubernetes.io/version: "v2.13.0"
+        app.kubernetes.io/version: "v2.15.0"
         app.kubernetes.io/managed-by: Helm
     spec:
       hostNetwork: false
@@ -34405,7 +34523,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: ghcr.io/external-secrets/external-secrets:v2.13.0
+          image: ghcr.io/external-secrets/external-secrets:v2.15.0
           imagePullPolicy: IfNotPresent
           args:
           - webhook
@@ -34453,10 +34571,10 @@ metadata:
   name: secretstore-validate
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
 webhooks:
@@ -34502,10 +34620,10 @@ metadata:
   name: externalsecret-validate
   labels:
     
-    helm.sh/chart: external-secrets-2.13.0
+    helm.sh/chart: external-secrets-2.15.0
     app.kubernetes.io/name: external-secrets-webhook
     app.kubernetes.io/instance: external-secrets
-    app.kubernetes.io/version: "v2.13.0"
+    app.kubernetes.io/version: "v2.15.0"
     app.kubernetes.io/managed-by: Helm
     external-secrets.io/component: webhook
 webhooks:

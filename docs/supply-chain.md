@@ -92,7 +92,7 @@ the first scan on main after the merge is still to come. A tag pushed while a sc
 job is still green: observed at the 0.4.2 tag (run 41842416697: `Attach to a draft release` green, four scan jobs red,
 Forgejo, the CNPG operator and the two PostgreSQL images; the last three failed on a ghcr.io rate limit, #197).
 
-**Waivers: four VEX statements, all ending on 2027-01-09.** restic (CVE-2026-60002,
+**Waivers: five VEX statements, the first four ending on 2027-01-09, the ORC one (CVE-2026-37236, no `ServeMux` linked in the manager binary) on 2027-02-22.** restic (CVE-2026-60002,
 OpenSSH in the image's alpine layer, never called; `restic` 0.19.1, built 2026-07-05, is still the newest tag and was not
 rebuilt, although Alpine has the fixed OpenSSH 10.3_p1-r1), renewed on 2026-11-10 after a re-reading. CVE-2026-123158
 (OpenSSH, exploitable through `sshd` only) on the client packages of the kustomize-controller v1.10.1, restic 0.19.1 and
