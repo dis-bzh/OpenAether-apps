@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/dis-bzh/OpenAether-apps/.vex/openaether-apps.openvex.json",
   "author": "OpenAether maintainers",
-  "timestamp": "2026-11-15T00:00:00Z",
-  "version": 7,
+  "timestamp": "2026-12-25T00:00:00Z",
+  "version": 8,
   "statements": [
     {
       "vulnerability": {
@@ -112,6 +112,27 @@
       "impact_statement": "OpenSSH password authentication bypass, exploitable through sshd's password check on musl; the client packages carry no password check. The scan of forgejo 15.0.11-rootless lists only the OpenSSH client packages (openssh-client-common, openssh-client-default, openssh-keygen 10.2_p1-r0); Trivy matches every binary package built from the openssh source, so no openssh-server is installed. The forge runs with DISABLE_SSH and START_SSH_SERVER false (git over HTTPS only, port 3000; Forgejo's own SSH server is not OpenSSH anyway), and the two lock-cleaner containers run a shell loop that calls no ssh.",
       "action_statement": "Drop this statement when a Forgejo chart whose rootless image carries OpenSSH 10.2_p1-r1 or later is pinned (issue #220). Re-read at once if SSH is enabled on the forge. Upstream was NOT read on 2026-11-15: code.forgejo.org is not reachable from the session that wrote this, so whether a fixed 15.0.x image exists is unknown; read it first at the next review.",
       "status_notes": "Expires: 2027-01-09. Recorded 2026-11-15 from the manifests and the CI scan rows (run 43718431384); the image could not be pulled here, so neither the in-image reading of 2026-11-12 (#455 in OpenAether-infra) was repeated nor was the product match of this statement seen in a local Trivy scan: the next scheduled scan shows it. No cluster was used."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-37236"
+      },
+      "timestamp": "2026-12-25T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/openstack-resource-controller?repository_url=quay.io/orc/openstack-resource-controller",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/grpc-ecosystem/grpc-gateway/v2@v2.26.3"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in grpc-gateway's ServeMux (X-HTTP-Method-Override handling). In the manager binary of ORC v2.6.0 (read with `go tool nm` and `strings`, 2026-12-25) the module links only helpers of its runtime package (Bool, Int64, NewPattern ...): no ServeMux symbol and no `X-HTTP-Method-Override` string are present, so the vulnerable handler is not in the binary. ORC serves no REST gateway.",
+      "action_statement": "Drop this statement when an ORC release built on grpc-gateway 2.29.0 or later is vendored (v2.6.0 is the latest upstream on 2026-12-25). Re-read the binary again at each ORC bump: a new version may link ServeMux.",
+      "status_notes": "Expires: 2027-02-22. Recorded 2026-12-25 from the image quay.io/orc/openstack-resource-controller:v2.6.0 (manager binary); govulncheck could not run (vuln.go.dev not reachable from the session), so this is a symbol reading, not a call-graph analysis."
     }
   ]
 }
