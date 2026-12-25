@@ -51,6 +51,12 @@ def gitrepos(docs):
 # is not undone at the first reconcile, and one that does not is unchanged. Static: whether Flux reads an empty commit as unset is a lab question.
 gr = yaml.safe_load((REPO / "apps/flux/base/gitrepository.yaml").read_text().split("\n---\n", 1)[1])
 check("the base GitRepository carries ref.commit as ${GIT_COMMIT:=} (empty by default)", gr["spec"]["ref"].get("commit") == "${GIT_COMMIT:=}", gr["spec"]["ref"])
+# After Flux's substitution the field must be a STRING in both cases: a null is refused by the server-side apply (reproduced on k3s
+# with the real CRD, 2026-12-25), which left a git_ref-only cluster without any platform.
+raw = (REPO / "apps/flux/base/gitrepository.yaml").read_text().split("\n---\n", 1)[1]
+for label, value in (("unset", ""), ("set", "0123456789abcdef0123456789abcdef01234567")):
+    got = yaml.safe_load(raw.replace("${GIT_COMMIT:=}", value))["spec"]["ref"].get("commit")
+    check(f"GIT_COMMIT {label}: ref.commit renders as a string, not null", got == value, repr(got))
 
 for name in ("base", "workload", "management"):
     path = REPO / "apps/flux" / name
