@@ -17,6 +17,10 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-12-25
+
+Security fix release of 0.6.0 (pairs with OpenAether-infra 0.6.1). Proof: local Talos-in-Docker run and one Scaleway lab on the merged head (cert-manager, External Secrets and cluster-api-operator reached Ready through Flux; kube-state-metrics 9.2.0 was installed by hand with Helm, not by Flux). Not proven: CNPG and observability through Flux in that lab (OpenBao not seeded), a CAPI provider update on an installed provider. Still red, no fixed image found: Forgejo (#267) and Longhorn (#268). No guarantee and no support.
+
 ### Security
 
 - **0.6.0 image scans (3 findings in 12 images), the apps side.** CVE-2026-37236 (grpc-gateway `ServeMux` method-override bypass): cert-manager v1.21.2 to v1.21.4, External Secrets v2.13.0 to v2.15.0 (dump regenerated from the chart of the same version, local patches unchanged, CRD fields added), kube-state-metrics chart 8.6.0 to 9.2.0 (v2.21.0; the rendered diff with our values is the image, labels and a `nodeSelector`), cluster-api-operator 0.29.0 to 0.30.1 (rendered diff: the image only). Each new image scanned with Trivy 0.77.0: 0 fixable CRITICAL. ORC v2.6.0 has no fixed upstream: a VEX statement (expires 2027-02-22) rests on a reading of the binary, where no `ServeMux` symbol is linked. Not fixed: CVE-2026-60002 in Forgejo 15.0.11 and SUSE-SU-2026:6029-1 (samba) in Longhorn v1.12.2, no fixed upstream image found.
