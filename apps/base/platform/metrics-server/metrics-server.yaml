@@ -3,7 +3,7 @@
 # Enables the metrics API for kubectl top nodes/pods.
 # On Talos, --kubelet-preferred-address-types=InternalIP
 # and --kubelet-insecure-tls are required while Talos kubelets serve self-signed
-# certificates. Once infra's kubelet_serving_cert_rotation is on, the opt-in component
+# certificates. Once infra's node_baseline.kubelet_server_tls is on, the opt-in component
 # apps/flux/components/kubelet-verified-tls replaces the flag by a CA check.
 ---
 apiVersion: source.toolkit.fluxcd.io/v1

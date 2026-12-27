@@ -1,0 +1,15 @@
+# OPT-IN, off by default. Approves the kubelets' serving-certificate requests (apps #93), under the limits written in
+# apps/base/platform/kubelet-csr-approver. Harmless where no kubelet files such a request.
+#
+# Order, on a running cluster (docs/kubelet-serving-certificates.md): 1. this component; 2. OpenAether-infra
+# node_baseline.kubelet_server_tls = true; 3. once every node has its certificate, ../components/kubelet-verified-tls.
+# The other way round, `kubectl logs` and `exec` fail on every node until the requests are approved.
+#
+# Use it from a cluster's own overlay (generated profiles are rewritten by pick.py, do not edit those):
+#   resources:  [../../workload]            # or the profile the cluster uses
+#   components: [../components/kubelet-csr-approver]
+# Rollback: the reverse order. Removing it first leaves the next rotation unapproved.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - kubelet-csr-approver.yaml

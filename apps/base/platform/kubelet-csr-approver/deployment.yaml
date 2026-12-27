@@ -1,0 +1,91 @@
+# Signs off the kubelets' serving certificates (apps #93). The controller approves a request only when it comes from
+# system:node:<name>, its subject is that same name, its one DNS name starts with <name> and matches PROVIDER_REGEX, every
+# IP is inside PROVIDER_IP_PREFIXES, and it asks for at most MAX_EXPIRATION_SEC. Anything else is DENIED, not left pending.
+# NODE_NAME_PREFIX and NODE_CIDRS come from cluster-identity (OpenAether-infra, node_baseline.kubelet_server_tls). Their
+# defaults match no node: a cluster that does not publish them gets denials, never a blanket approval.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubelet-csr-approver
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: kubelet-csr-approver
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kubelet-csr-approver
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kubelet-csr-approver
+    spec:
+      serviceAccountName: kubelet-csr-approver
+      priorityClassName: system-cluster-critical
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: kubelet-csr-approver
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kubelet-csr-approver
+          image: ghcr.io/postfinance/kubelet-csr-approver:v1.2.16@sha256:3a09df2f9e1e628863fccbe5479e63b11bbc1f411c82134ee975778e1a25b5e6
+          env:
+            # \z, not a dollar sign: Flux substitution reads this file. Without an end anchor the pattern is a prefix match.
+            - name: PROVIDER_REGEX
+              value: '^${NODE_NAME_PREFIX:=no-such-cluster}-(cp|worker)-[0-9]+\z'
+            - name: PROVIDER_IP_PREFIXES
+              value: "${NODE_CIDRS:=192.0.2.0/32}"
+            # Talos node names are in no DNS zone a pod can ask, so the name-to-address check cannot run. What that leaves
+            # open: docs/kubelet-serving-certificates.md.
+            - name: BYPASS_DNS_RESOLUTION
+              value: "true"
+            # The kubelet asks for no duration (the signer's default applies); a request that names a longer one is denied.
+            - name: MAX_EXPIRATION_SEC
+              value: "31536000"
+            - name: LEADER_ELECTION
+              value: "true"
+          ports:
+            - name: metrics
+              containerPort: 8080
+            - name: probes
+              containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: probes
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: probes
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kubelet-csr-approver
+  namespace: kube-system
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kubelet-csr-approver

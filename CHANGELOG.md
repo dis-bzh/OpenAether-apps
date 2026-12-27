@@ -17,6 +17,15 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
+### Added
+
+- **Approver of the kubelets' serving certificates, opt-in** (#93): component `apps/flux/components/kubelet-csr-approver` (postfinance/kubelet-csr-approver v1.2.16, by digest) approves a kubelet-serving request only for a node of this cluster asking for its own name and addresses of the node subnets, and denies the rest; its RBAC covers that signer alone. Pairs with OpenAether-infra `node_baseline.kubelet_server_tls`. Limits, order of the switches and what it does not prevent (a compromised node can still ask for a neighbour's address): `docs/kubelet-serving-certificates.md`. Rung: local Kubernetes (kind 1.37, `probe-kubelet-csr-approver.sh` 8/8, both kubelets verified against the cluster CA) and static (`test-kubelet-csr-approver.py`). **Not run:** Talos, Cilium, Flux substitution, a rotation.
+- **Zitadel's break-glass token survives a rebuild** (#186): a PushSecret copies `iam-admin-pat` to OpenBao (`secret/zitadel/iam-admin-pat`), which the disaster-recovery chain restores, through its own OpenBao role limited to that path. **`openaether-reader` can no longer read that path** (the token is an instance owner). On a cluster already rebuilt there is no token to copy (`docs/zitadel-hardening.md`), and the PushSecret reports `Errored`. Rung: real Zitadel and PostgreSQL in containers (dump, restore, setup, the old token still owner: `test-zitadel-config.sh`), real External Secrets and OpenBao on kind, `test-openbao-bootstrap.sh`. **Not run:** a rebuild by the chain that ends with it.
+
+### Changed
+
+- **`platform-rbac` README rewritten to what holds** (#87): the shared `system:masters` file is needed for the first named admin only; cutting a group needs `platform-rbac` suspended, or Flux restores the binding.
+
 ## [0.6.1] — 2026-12-25
 
 Security fix release of 0.6.0 (pairs with OpenAether-infra 0.6.1), plus a fix for a cluster with `git_ref` and no `git_commit`, which deployed nothing in 0.5.2 and 0.6.0 (workaround there: set `git_commit`). Proof: local Talos-in-Docker run and one Scaleway lab on the merged head (cert-manager, External Secrets and cluster-api-operator reached Ready through Flux; kube-state-metrics 9.2.0 was installed by hand with Helm, not by Flux). Not proven: CNPG and observability through Flux in that lab (OpenBao not seeded), a CAPI provider update on an installed provider. Still red, no fixed image found: Forgejo (#267) and Longhorn (#268). No guarantee and no support.

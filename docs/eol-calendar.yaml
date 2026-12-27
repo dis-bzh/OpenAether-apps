@@ -199,6 +199,16 @@ components:
   eol: unknown
   owner: '@vde-dis'
   next_review: '2026-12-14'
+- id: kubelet-csr-approver
+  brick: platform
+  component: kubelet-csr-approver
+  pin: v1.2.16
+  file: apps/base/platform/kubelet-csr-approver/deployment.yaml
+  pattern: kubelet-csr-approver:(v[0-9.]+)@
+  cycle: kubelet-csr-approver 1.2 (three most recent Kubernetes minors)
+  eol: unknown
+  owner: '@vde-dis'
+  next_review: '2027-03-27'
 - id: metrics-server
   brick: platform
   component: metrics-server

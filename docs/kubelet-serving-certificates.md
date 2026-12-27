@@ -1,0 +1,41 @@
+# Kubelet serving certificates: signed by the cluster, approved under limits
+
+Off by default. By default a Talos kubelet serves a self-signed certificate, so metrics-server and the kubelet scrapes do
+not verify it. Three switches change that, **in this order** on a running cluster:
+
+1. **The approver**: add `components: [../components/kubelet-csr-approver]` to the cluster's overlay. Alone it does nothing.
+2. **The kubelets** (OpenAether-infra): `node_firewall.node_cidrs` (the node subnets; `node_firewall_mode` can stay `off`)
+   and `node_baseline = { kubelet_server_tls = true }`. **Before** the kubelets restart, publish the two limits to a
+   running cluster with `task cluster-identity-sync … -- --apply` (Talos never updates the ConfigMap of an inline manifest).
+3. **The clients**: once every node has its certificate, `../components/kubelet-verified-tls`.
+
+⚠️ With `serverTLSBootstrap` a kubelet whose request is not approved has **no certificate at all**, not a self-signed one:
+`kubectl logs`, `exec` and the scrapes of that node fail with `remote error: tls: internal error` (observed). On a fresh
+install with the switch on, that is the state of every node until Flux has applied the approver.
+
+```bash
+kubectl get csr --sort-by=.metadata.creationTimestamp | grep kubelet-serving        # Approved,Issued, one per node
+kubectl get csr <name> -o jsonpath='{.status.conditions[0].message}'                # why one was denied
+```
+
+A denied kubelet files a new request by itself, so a wrong limit is repaired by fixing the limit. Roll back in the reverse order.
+
+## What is approved
+
+`apps/base/platform/kubelet-csr-approver` (postfinance/kubelet-csr-approver). The request must come from `system:node:<name>`
+with that same subject, carry at most one DNS name that starts with `<name>` and matches `<cluster>-(cp|worker)-<n>`, only
+addresses inside `NODE_CIDRS`, and at most one year. Everything else is denied. Its RBAC covers the signer
+`kubernetes.io/kubelet-serving` alone: it cannot approve a client certificate, so it cannot create an operator or a node.
+Without `NODE_NAME_PREFIX` and `NODE_CIDRS` in `cluster-identity` it denies every request.
+
+**What it does not prevent.** Pods cannot resolve Talos node names, so the name-to-address check is off: a compromised node
+can obtain a certificate carrying the address of **another node of the same subnet**, and `cp-1` one for the name `cp-10`.
+Verified TLS then protects against a machine that is not a node, not against a node impersonating its neighbour.
+
+## Rung
+
+Local Kubernetes 1.37 (kind, 1 control plane + 1 worker, 2026-12-27), not Talos and without Cilium: the image and the RBAC
+of the brick, `scripts/dev/probe-kubelet-csr-approver.sh` 8/8 (one valid request approved, seven wrong ones refused), both
+kubelets served a certificate that verifies against the cluster CA, and `kubectl logs` failed before the approval and
+worked after. Static: `scripts/dev/test-kubelet-csr-approver.py`. **Not run:** Talos, the network policy, the Flux
+substitution, a certificate rotation, `kubelet-verified-tls` on top.

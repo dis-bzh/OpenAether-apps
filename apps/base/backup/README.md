@@ -110,7 +110,7 @@ The apps-side links of the chain, in the order that works (the infra documents c
    under a fresh masterkey is unusable.
 4. CNPG: restore the databases (dump below, or point-in-time recovery).
 5. Zitadel and the rest of the DAG reconcile; check logins. A rebuilt cluster has no `iam-admin` and no `iam-admin-pat`: the
-   machine-user break-glass is gone, and only part of what the restored database kept was read (`docs/zitadel-hardening.md`,
+   machine-user break-glass is the copy of the token in OpenBao, `zitadel/iam-admin-pat` (`docs/zitadel-hardening.md`,
    "After a disaster-recovery rebuild").
 
 Targets, the command that runs this chain (`task dr-restore-plan`) and a yearly drill are in `OpenAether-infra/docs/disaster-recovery.md`; the chain was run on clusters in proof labs, not unattended (`docs/resilience.md`, "What the 0.4.1 proof labs showed").

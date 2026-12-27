@@ -29,6 +29,7 @@ or a vendored dump has no row.
 | victoria-metrics-operator (`observability`) | 0.68.1 | VictoriaMetrics operator v0.75.0 (chart appVersion) | unknown |  | 2026-12-14 |
 | kube-state-metrics (`observability`) | 9.2.0 | kube-state-metrics 2.21.0 (chart appVersion) | unknown |  | 2026-12-14 |
 | prometheus-node-exporter (`observability`) | 4.60.0 | node_exporter 1.12.1 (chart appVersion) | unknown |  | 2026-12-14 |
+| kubelet-csr-approver (`platform`) | v1.2.16 | kubelet-csr-approver 1.2 (three most recent Kubernetes minors) | unknown |  | 2027-03-27 |
 | metrics-server (`platform`) | 3.14.0 | metrics-server 0.9.0 (chart appVersion) | unknown |  | 2026-12-14 |
 | cluster-api-operator (`cluster-api-operator`) | 0.30.1 | cluster-api-operator 0.30.1 | unknown |  | 2026-12-14 |
 | minio (`storage`) | 5.2.0 | MinIO RELEASE.2024-04-18 (chart appVersion) | unsupported | 2026-12-31 | 2026-12-14 |

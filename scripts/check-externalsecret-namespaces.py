@@ -7,7 +7,8 @@ brick in a namespace outside that list would stay NotReady on a cluster, and
 nothing in `kubectl kustomize` shows it. This builds every brick (like
 check-object-collisions.py) and fails when:
   - an ExternalSecret / PushSecret / SecretStore sits outside the list,
-  - a ClusterExternalSecret / ClusterPushSecret or a second ClusterSecretStore exists,
+  - a ClusterExternalSecret / ClusterPushSecret or a second ClusterSecretStore exists (one exception: the
+    write-only store of Zitadel's token, for PushSecrets of its one namespace, apps #186),
   - the store has no `conditions` made of explicit `namespaces` (a label selector
     is spoofable by whoever can label a namespace),
   - the Kyverno audit policy excludes a different set of namespaces than the store allows;
@@ -28,6 +29,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 STORE = "openbao"
+ESCROW, ESCROW_NS = "openbao-zitadel-pat-escrow", ["services-identity"]
 POLICY = "restrict-external-secrets-namespaces"
 NAMESPACED = {"ExternalSecret", "PushSecret", "SecretStore"}
 CLUSTER_SCOPED = {"ClusterExternalSecret", "ClusterPushSecret"}
@@ -56,7 +58,10 @@ def check(docs):
     errors = []
     stores = [(p, d) for p, d in docs if d["kind"] == "ClusterSecretStore"]
     for p, d in stores:
-        if d["metadata"]["name"] != STORE:
+        if d["metadata"]["name"] == ESCROW:
+            if d.get("spec", {}).get("conditions") != [{"namespaces": ESCROW_NS}]:
+                errors.append(f"{p}: ClusterSecretStore/{ESCROW} must be limited to {ESCROW_NS}")
+        elif d["metadata"]["name"] != STORE:
             errors.append(f"{p}: ClusterSecretStore/{d['metadata']['name']} — only {STORE} is allowed")
     ours = [d for _, d in stores if d["metadata"]["name"] == STORE]
     if not ours:
@@ -64,6 +69,10 @@ def check(docs):
     allowed, err = allowed_namespaces(ours[0])
     if err:
         return errors + [err]
+
+    for p, d in docs:
+        if d["kind"] == "ExternalSecret" and (d.get("spec", {}).get("secretStoreRef") or {}).get("name") == ESCROW:
+            errors.append(f"{p}: ExternalSecret/{d['metadata']['name']} reads through {ESCROW}, which is for its PushSecret only")
 
     for p, d in docs:
         md = d["metadata"]

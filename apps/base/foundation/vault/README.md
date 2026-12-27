@@ -38,7 +38,8 @@ policies at L3/L4 + OpenBao's own authentication).
 | `backup-snapshot` | `openbao-snapshot` | `backup-snapshot` | read the raft snapshot |
 | `secret-seeder` | `openbao-seeder` | `secret-seeder` | **create** the Day-1 secrets listed in the policy (and `audit/sink`, `audit/sink-secondary` for the opt-in audit sink); never overwrite, never read a value |
 | `openaether-admin` | `openaether-admin` | `openaether-admin` | read/write secrets (except the stored PKI CSR, read only), import the signed intermediate, issue from the `openaether` PKI role, force a full CRL rebuild (`pki/crl/rotate`), leases; read the configuration. **Not** write policies/roles/PKI roles/mounts (those change through git), mint tokens or touch the seal |
-| `openaether-reader` | `openaether-reader` | `openaether-reader` | read secrets |
+| `openaether-reader` | `openaether-reader` | `openaether-reader` | read secrets, except Zitadel's break-glass token |
+| `zitadel-pat-escrow` | `zitadel-pat-escrow` (services-identity) | `zitadel-pat-escrow` | write and read back `zitadel/iam-admin-pat`, used by one PushSecret; nothing else |
 | `openbao-breakglass` | `openbao-breakglass` | `openaether-breakglass` | start a root-token generation (still needs the recovery quorum) |
 
 No Pod runs as `openbao-seeder`, `openaether-admin`, `openaether-reader` or `openbao-breakglass`: a cluster administrator mints a

@@ -116,7 +116,7 @@ pki_revocation() {
 policies_and_roles() {
   log "════ policies, Kubernetes auth, roles ════"
   local p
-  for p in openaether-bootstrap openaether-breakglass external-secrets-read cert-manager-pki backup-snapshot secret-seeder openaether-admin openaether-reader; do
+  for p in openaether-bootstrap openaether-breakglass external-secrets-read cert-manager-pki backup-snapshot secret-seeder openaether-admin openaether-reader zitadel-pat-escrow; do
     put_policy "$p" "$HDR"
   done
   configure_k8s_auth "$HDR"
@@ -128,6 +128,7 @@ policies_and_roles() {
   put_k8s_role secret-seeder             openbao-seeder    "$VAULT_NS"               secret-seeder         15m 30m "$HDR"
   put_k8s_role openaether-admin          openaether-admin  "$VAULT_NS"               openaether-admin      1h 8h  "$HDR"
   put_k8s_role openaether-reader         openaether-reader "$VAULT_NS"               openaether-reader     1h 8h  "$HDR"
+  put_k8s_role zitadel-pat-escrow        zitadel-pat-escrow services-identity       zitadel-pat-escrow    15m 1h "$HDR"
   put_k8s_role openbao-breakglass        openbao-breakglass "$VAULT_NS"              openaether-breakglass 10m 15m "$HDR"
 }
 
