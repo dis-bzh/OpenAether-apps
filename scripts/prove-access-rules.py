@@ -162,7 +162,7 @@ def store_namespaces():
 
 
 # Kyverno never looks at these, whatever a policy says and even in Enforce (upstream defaults; seen on a real Kyverno). The proof
-# finds them by itself and checks this list is EXACT: a fifth one fails, and so does one that is no longer blind.
+# checks this list is EXACT: a fifth one fails, and so does one that is no longer blind.
 BLIND = {"kube-system", "kube-public", "kube-node-lease", "kyverno"}
 DNS_LABEL = z3.Concat(z3.Range("a", "z"), z3.Star(z3.Union(z3.Range("a", "z"), z3.Range("0", "9"), z3.Re("-"))),
                       z3.Union(z3.Range("a", "z"), z3.Range("0", "9")))
@@ -192,20 +192,15 @@ def prove_kyverno(policy, config, what, use, allowed):
     domain = [one_of(req.op, ["CREATE", "UPDATE"]), z3.InRe(req.ns, DNS_LABEL), z3.InRe(req.name, DNS_LABEL), use(req)]
     verb = {"Audit": "reported (Audit: NOT refused)", "Enforce": "refused"}[policy["spec"]["validationFailureAction"]]
     good, bad = [], []
-    blind = set()
-    while len(blind) <= len(BLIND) + 3:  # name every namespace that escapes, until the solver proves there is no other
-        m = solve(*domain, z3.Not(one_of(req.ns, allowed | blind)), z3.Not(caught))
-        if m is None:
-            break
-        blind.add(text(m, req.ns))
-        last = f"{text(m, req.op)} {text(m, req.kind)} in namespace {text(m, req.ns)}"
-    if blind == BLIND:
+    m = solve(*domain, z3.Not(one_of(req.ns, sorted(allowed | BLIND))), z3.Not(caught))
+    seen = [n for n in sorted(BLIND) if solve(*domain, req.ns == z3.StringVal(n), z3.Not(caught)) is None]
+    if m is not None:
+        bad.append(f"{what} escapes the policy, e.g. {text(m, req.op)} {text(m, req.kind)} in namespace {text(m, req.ns)}")
+    if seen:
+        bad.append(f"{what}: {seen} no longer escape: remove them from BLIND and from docs/access-proofs.md")
+    if m is None and not seen:
         good.append(f"{what}, outside {sorted(allowed)}, is always {verb}, except in {sorted(BLIND)}")
-    elif blind - BLIND:
-        bad.append(f"{what} escapes the policy, e.g. {last} (escaping namespaces found: {sorted(blind)})")
-    else:
-        bad.append(f"{what}: {sorted(BLIND - blind)} no longer escape: remove them from BLIND and from docs/access-proofs.md")
-    m = solve(*domain, one_of(req.ns, allowed), caught)
+    m = solve(*domain, one_of(req.ns, sorted(allowed)), caught)
     if m is None:
         good.append(f"{what} is never {verb.split()[0]} in {sorted(allowed)}")
     else:
