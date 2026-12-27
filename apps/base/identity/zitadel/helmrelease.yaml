@@ -230,6 +230,9 @@ spec:
                 RootCert: /etc/cnpg-ca/ca.crt
             Admin:
               Username: zitadel
+              # `zitadel init` connects to `postgres` by default, and CNPG 1.31 revokes CONNECT on it from PUBLIC on a
+              # new cluster (lab 0.6.1: "permission denied for database postgres"). initdb already created this one.
+              ExistingDatabase: zitadel
               SSL:
                 Mode: verify-full
                 RootCert: /etc/cnpg-ca/ca.crt
