@@ -1,6 +1,6 @@
-# Copy of Zitadel's break-glass token into OpenBao (apps #186). The chart's setup Job writes iam-admin-pat once, at instance
-# creation; a cluster rebuilt from backups never gets it back, while the restored database still accepts it. OpenBao is
-# in the disaster-recovery chain, so the copy is what an operator uses after a rebuild (docs/zitadel-hardening.md).
+# Copy of Zitadel's break-glass token into OpenBao (apps #186). The chart's setup Job writes iam-admin-pat once, at
+# instance creation; a cluster rebuilt from backups never gets it back, while the restored database still accepts it. OpenBao
+# is in the disaster-recovery chain, so the copy is what an operator uses after a rebuild (docs/zitadel-hardening.md).
 # On a rebuilt cluster the source Secret is absent: this PushSecret then reports an error and leaves the copy alone.
 apiVersion: v1
 kind: ServiceAccount

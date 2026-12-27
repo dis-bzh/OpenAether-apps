@@ -110,7 +110,7 @@ spec:
   dependsOn:
     - name: namespaces
 ---
-# Group bindings for named operator identities (oa:admins, oa:readers); they grant nothing until such a credential is issued.
+# Group bindings for named operator identities (oa:admins, oa:readers); they grant nothing until a credential is issued.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
