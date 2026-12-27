@@ -53,6 +53,10 @@ case("ExternalSecret in a namespace outside the list", GOOD + [es("tenant-a")], 
 case("SecretStore without a namespace", GOOD + [es(None, "SecretStore")], "SecretStore")
 case("ClusterExternalSecret", GOOD + [("b", {"kind": "ClusterExternalSecret", "metadata": {"name": "c"}})], "ClusterExternalSecret")
 case("a second ClusterSecretStore", GOOD + [store([{"namespaces": NS}], "other")], "only openbao")
+case("the escrow store, limited to its namespace", GOOD + [store([{"namespaces": chk.ESCROW_NS}], chk.ESCROW)])
+case("the escrow store opened to another namespace", GOOD + [store([{"namespaces": [*chk.ESCROW_NS, "tenant-a"]}], chk.ESCROW)], "must be limited")
+case("an ExternalSecret reading through the escrow store", GOOD + [("brick", {"kind": "ExternalSecret", "metadata": {
+    "name": "x", "namespace": "foundation-vault"}, "spec": {"secretStoreRef": {"name": chk.ESCROW}}})], "PushSecret only")
 case("store without conditions", [store(), es("foundation-vault"), policy(NS)], "no spec.conditions")
 case("store with a label selector", [store([{"namespaceSelector": {"matchLabels": {"a": "b"}}}]), policy(NS)], "namespaces")
 case("store with an empty namespaces list", [store([{"namespaces": []}]), policy(NS)], "no namespace")

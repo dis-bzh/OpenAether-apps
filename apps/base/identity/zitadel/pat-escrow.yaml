@@ -1,0 +1,66 @@
+# Copy of Zitadel's break-glass token into OpenBao (apps #186). The chart's setup Job writes iam-admin-pat once, at
+# instance creation; a cluster rebuilt from backups never gets it back, while the restored database still accepts it.
+# OpenBao is in the disaster-recovery chain, so the copy is what an operator uses after a rebuild
+# (docs/zitadel-hardening.md). On a rebuilt cluster the source Secret is absent: this PushSecret then reports an error
+# and leaves the copy alone.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: zitadel-pat-escrow
+  namespace: services-identity
+automountServiceAccountToken: false
+---
+# Its own store: the shared `openbao` one is read-only, and stays so.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao-zitadel-pat-escrow
+  labels:
+    openaether.io/managed: "true"
+    openaether.io/component: zitadel
+spec:
+  conditions:
+    - namespaces: [services-identity]
+  provider:
+    vault:
+      server: "https://openbao.foundation-vault.svc.cluster.local:8200"
+      # A ClusterSecretStore for this reference alone: a SecretStore cannot read a CA in another namespace.
+      caProvider:
+        type: Secret
+        name: openbao-server-tls
+        key: ca.crt
+        namespace: foundation-vault
+      path: "secret"
+      version: "v2"
+      auth:
+        kubernetes:
+          mountPath: "kubernetes"
+          role: "zitadel-pat-escrow"
+          serviceAccountRef:
+            name: zitadel-pat-escrow
+            namespace: services-identity
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: zitadel-iam-admin-pat
+  namespace: services-identity
+  labels:
+    openaether.io/managed: "true"
+    openaether.io/component: zitadel
+spec:
+  refreshInterval: 1h
+  updatePolicy: Replace
+  deletionPolicy: None   # deleting the Secret or this object never deletes the copy
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao-zitadel-pat-escrow
+  selector:
+    secret:
+      name: iam-admin-pat
+  data:
+    - match:
+        secretKey: pat
+        remoteRef:
+          remoteKey: zitadel/iam-admin-pat
+          property: pat

@@ -10,6 +10,7 @@
 #   - the argon2id switch keeps bcrypt-hashed passwords working with the `bcrypt` verifier, and locks everybody
 #     out without it (the trap), and re-hashes at the next login;
 #   - 5 wrong passwords lock the account and the machine PAT unlocks it (the break-glass);
+#   - a database restored into an empty PostgreSQL still accepts the PAT issued before (apps #186), and setup issues no new one;
 #   - the logs are JSON, the access log is on stdout, and no token reaches it.
 # Needs docker (pulls ghcr.io/zitadel/zitadel and postgres), helm and the network (the chart), kubectl, curl, jq,
 # python3 with PyYAML. Rung: a real Zitadel and a real Postgres in containers, no Kubernetes, no OpenBao, no Istio.
@@ -124,9 +125,9 @@ zit() { # start|start-from-init CONFIG SECRET [docker args]
   docker logs "$NET-z" 2>&1 | tail -15; return 1
 }
 # The chart re-runs the setup Job on every upgrade: against an initialised instance it must succeed and change nothing.
-setup_again() { # CONFIG SECRET
+setup_again() { # CONFIG SECRET [HOST_DIR for the PAT and key it may write]
   docker run --rm --network "$NET" -v "$W:/w" -v "$W/login:/secrets/login-client:ro" -e ZITADEL_MASTERKEY=MasterkeyNeedsToHave32Characters \
-    -e ZITADEL_FIRSTINSTANCE_MACHINEKEYPATH=/tmp/sa.json -e ZITADEL_FIRSTINSTANCE_PATPATH=/tmp/pat "$IMAGE" setup --masterkeyFromEnv \
+    -v "${3:-$(mktemp -d "$W/setup.XXXX")}:/setup-out" -e ZITADEL_FIRSTINSTANCE_MACHINEKEYPATH=/setup-out/sa.json -e ZITADEL_FIRSTINSTANCE_PATPATH=/setup-out/pat "$IMAGE" setup --masterkeyFromEnv \
     --config "/w/$1" --config "/w/$2" --config /w/override.yaml --steps "/w/$1" --steps "/w/$2" --steps /w/override.yaml >"$W/setup.log" 2>&1
 }
 pat() { cat "$W/out/pat"; }
@@ -224,6 +225,18 @@ if grep -qF 'CANARY.id-token.value' "$W/z.log"; then ok "...the access log keeps
 else ok "...Zitadel no longer logs the id_token_hint query string (Alloy's scrub is then redundant)"; fi
 [ -z "${ZITADEL_TEST_KEEP_LOG:-}" ] || cp "$W/z.log" "$ZITADEL_TEST_KEEP_LOG"
 if grep -qF "$(pat)" "$W/z.log" || grep -qF "$GOOD_PW" "$W/z.log"; then bad "a token or the admin password is in the logs"; else ok "...and neither the machine PAT nor the admin password is in them"; fi
+
+echo "--- after a rebuild: the database restored elsewhere, the same masterkey (apps #186)"
+docker exec "$NET-pg" pg_dump -U postgres -Fc zitadel > "$W/z.dump"
+docker rm -f "$NET-z" >/dev/null 2>&1; pg_up
+docker exec "$NET-pg" psql -U postgres -qc "create role zitadel login password 'dbpass'" -c "create database zitadel owner zitadel" >/dev/null
+docker exec -i "$NET-pg" pg_restore -U postgres -d zitadel < "$W/z.dump" >"$W/restore.log" 2>&1 || bad "pg_restore: $(tail -3 "$W/restore.log")"
+OLD="$(pat)"; mv "$W/out/pat" "$W/pat.escrow"
+setup_again cfg.yaml secret.yaml "$W/out" && [ ! -e "$W/out/pat" ] && ok "setup on the restored database succeeds and issues no PAT (the chart then creates no iam-admin-pat)" \
+  || bad "setup on the restored database: $(tail -3 "$W/setup.log")"
+mv "$W/pat.escrow" "$W/out/pat"
+zit start cfg.yaml secret.yaml && [ "$(api "$A/admin/v1/policies/lockout" | jq -r '.policy.maxPasswordAttempts')" = 5 ] && [ "$(pat)" = "$OLD" ] \
+  && ok "the PAT issued before the rebuild is still an instance owner on the restored database" || bad "the escrowed PAT is refused after a restore"
 
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

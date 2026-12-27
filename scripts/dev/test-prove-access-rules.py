@@ -82,6 +82,9 @@ def test_openbao_mutants():
     broken("may write a PKI role", "openaether-admin", "in the PKI", '"pki/roles/*"                 { capabilities = ["read"]', '"pki/roles/*" { capabilities = ["read", "create"]', "pki/roles/")
     broken("may overwrite a value", "secret-seeder", "overwrite", '"secret/data/audit/sink"                             { capabilities = ["create"]',
            '"secret/data/audit/sink" { capabilities = ["create", "update"]', "secret/data/audit/sink")
+    for role in ("openaether-reader", "external-secrets-read"):
+        broken("may read Zitadel's break-glass token", role, "break-glass token", 'path "secret/data/zitadel/iam-admin-pat*" { capabilities = ["deny"] }', "", "iam-admin-pat")
+    broken("may write beside its one token", "zitadel-pat-escrow", "reaches nothing", '"secret/data/zitadel/iam-admin-pat" ', '"secret/data/zitadel/*" ', "secret/data/zitadel/")
     broken("an engine-wide deny removed under a wide grant", "openaether-bootstrap", "even bootstrap", 'path "sys/audit*"               { capabilities = ["deny"] }',
            'path "sys/*" { capabilities = ["update"] }', "sys/")
 

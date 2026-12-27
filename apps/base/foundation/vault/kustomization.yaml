@@ -41,6 +41,7 @@ configMapGenerator:
       - scripts/policies/secret-seeder.hcl
       - scripts/policies/openaether-admin.hcl
       - scripts/policies/openaether-reader.hcl
+      - scripts/policies/zitadel-pat-escrow.hcl
 
 # A separate ConfigMap, so that editing this script does not change the hash of the one above and recreate the Jobs.
   - name: openbao-escrow-check-script

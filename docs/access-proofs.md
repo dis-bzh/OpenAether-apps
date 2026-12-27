@@ -8,7 +8,7 @@ requests; here "proved" means that no such request exists **in the model**. It r
 - **Namespace guards (Kyverno).** For the `openbao-ca` and `cnpg-ca` ClusterIssuers and for External Secrets objects: every CREATE or
   UPDATE outside the allowed namespaces is caught, except in the four namespaces below, and nothing is caught inside the allowed ones.
   The solver proves that these four escape and that no other does.
-- **OpenBao identities.** For the eight policies: what each identity can never do on any path (the list is `CLAIMS` in the script),
+- **OpenBao identities.** For the nine policies: what each identity can never do on any path (the list is `CLAIMS` in the script),
   the `default` policy that OpenBao adds to every token included.
 
 ## What it does not say

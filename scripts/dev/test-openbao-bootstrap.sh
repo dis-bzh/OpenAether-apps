@@ -240,11 +240,11 @@ mv "$T/dev/seal-key.away" "$T/dev/k8s/secret/openbao-seal-key"
 echo "=== configure.sh under the bootstrap identity: engines, policies, roles, application secrets ==="
 if run_script dev 18211 configure.sh OA_TEST_TOKEN_FILE="$BOOT"; then ok "configure.sh exits 0"; else bad "configure.sh failed: $(tail -6 "$T/dev/configure.sh.out")"; fi
 bao_get() { curl -s --cacert "$T/tls/ca.crt" -H "@$BOOT" "https://127.0.0.1:18211$1"; }
-for p in openaether-bootstrap openaether-breakglass external-secrets-read cert-manager-pki backup-snapshot secret-seeder openaether-admin openaether-reader; do
+for p in openaether-bootstrap openaether-breakglass external-secrets-read cert-manager-pki backup-snapshot secret-seeder openaether-admin openaether-reader zitadel-pat-escrow; do
   [ "$(bao_get "/v1/sys/policies/acl/$p" | jq -r '.data.name // empty')" = "$p" ] && ok "policy $p" || bad "policy $p missing"
 done
 ROLES="$(curl -s --cacert "$T/tls/ca.crt" -H "@$BOOT" -X LIST https://127.0.0.1:18211/v1/auth/kubernetes/role | jq -r '.data.keys[]?' | sort | tr '\n' ' ')"
-for r in backup-snapshot cert-manager-issuer external-secrets-operator openaether-admin openaether-reader openbao-bootstrap openbao-breakglass secret-seeder; do
+for r in backup-snapshot cert-manager-issuer external-secrets-operator openaether-admin openaether-reader openbao-bootstrap openbao-breakglass secret-seeder zitadel-pat-escrow; do
   grep -qw "$r" <<<"$ROLES" && ok "role $r" || bad "role $r missing ($ROLES)"
 done
 for kv in grafana/admin grafana/db grafana/oidc minio/root longhorn/encryption zitadel/db zitadel/masterkey zitadel/admin zitadel/session-cookie backup/restic forgejo/db forgejo/admin forgejo/oidc forgejo/metrics; do
@@ -398,7 +398,7 @@ rq() { # TOKEN_HEADER_FILE METHOD PATH [JSON] -> HTTP status
 printf '{"type":"kv","options":{"version":"2"}}' | curl -s --cacert "$CAB" -H "@$T/bg.root" -X POST -d @- -o /dev/null "$U/v1/sys/mounts/secret"
 printf '{"type":"pki"}' | curl -s --cacert "$CAB" -H "@$T/bg.root" -X POST -d @- -o /dev/null "$U/v1/sys/mounts/pki"
 printf '{"data":{"csr":"x"}}' | curl -s --cacert "$CAB" -H "@$T/bg.root" -X POST -d @- -o /dev/null "$U/v1/secret/data/pki/intermediate-csr"
-for pol in openaether-bootstrap openaether-breakglass external-secrets-read cert-manager-pki backup-snapshot secret-seeder openaether-admin openaether-reader; do
+for pol in openaether-bootstrap openaether-breakglass external-secrets-read cert-manager-pki backup-snapshot secret-seeder openaether-admin openaether-reader zitadel-pat-escrow; do
   jq -nc --rawfile p "$V/scripts/policies/$pol.hcl" '{policy:$p}' | curl -s --cacert "$CAB" -H "@$T/bg.root" -X PUT -d @- -o /dev/null "$U/v1/sys/policies/acl/$pol"
   printf '{"policies":["%s"],"ttl":"30m","no_parent":true}' "$pol" | curl -s --cacert "$CAB" -H "@$T/bg.root" -X POST -d @- "$U/v1/auth/token/create" \
     | jq -r '.auth.client_token' | sed 's/^/X-Vault-Token: /' > "$T/tok-$pol"
@@ -459,6 +459,16 @@ expect "admin can not start a root generation"   '403'     "$(rq "$T/tok-openaet
 echo "--- the others"
 expect "reader reads a secret"                   '200'     "$(rq "$T/tok-openaether-reader" GET  /v1/secret/data/grafana/admin)"
 expect "reader can not write"                    '403'     "$(rq "$T/tok-openaether-reader" POST /v1/secret/data/grafana/admin "$KV")"
+echo "--- zitadel-pat-escrow (apps #186): one path, and the reader can not read it"
+expect "escrow writes the PAT"                   '200|204' "$(rq "$T/tok-zitadel-pat-escrow" POST /v1/secret/data/zitadel/iam-admin-pat "$KV")"
+expect "escrow replaces a rotated PAT"           '200|204' "$(rq "$T/tok-zitadel-pat-escrow" POST /v1/secret/data/zitadel/iam-admin-pat "$KV")"
+expect "escrow can not delete it"                '403'     "$(rq "$T/tok-zitadel-pat-escrow" DELETE /v1/secret/data/zitadel/iam-admin-pat)"
+expect "escrow can not read the masterkey"       '403'     "$(rq "$T/tok-zitadel-pat-escrow" GET  /v1/secret/data/zitadel/masterkey)"
+expect "escrow can not write the masterkey"      '403'     "$(rq "$T/tok-zitadel-pat-escrow" POST /v1/secret/data/zitadel/masterkey "$KV")"
+expect "admin reads the PAT"                     '200'     "$(rq "$T/tok-openaether-admin" GET  /v1/secret/data/zitadel/iam-admin-pat)"
+expect "reader can not read the PAT"             '403'     "$(rq "$T/tok-openaether-reader" GET  /v1/secret/data/zitadel/iam-admin-pat)"
+expect "reader can not read it with a final slash" '403'   "$(rq "$T/tok-openaether-reader" GET  /v1/secret/data/zitadel/iam-admin-pat/)"
+expect "ESO can not read the PAT"                '403'     "$(rq "$T/tok-external-secrets-read" GET  /v1/secret/data/zitadel/iam-admin-pat)"
 expect "ESO reads a secret"                      '200'     "$(rq "$T/tok-external-secrets-read" GET  /v1/secret/data/grafana/admin)"
 expect "ESO can not write"                       '403'     "$(rq "$T/tok-external-secrets-read" POST /v1/secret/data/grafana/admin "$KV")"
 expect "break-glass can not read a secret"       '403'     "$(rq "$T/tok-openaether-breakglass" GET  /v1/secret/data/grafana/admin)"

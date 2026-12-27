@@ -4,7 +4,7 @@
 Renders the Flux DAG with and without the component, then applies the Flux `spec.patches` it carries to the real bricks, like
 Flux does. Checks: default unchanged (insecure flags still there), the component flips exactly metrics-server and the two kubelet
 VMNodeScrapes, and the kube-apiserver scrape verifies in BOTH states. It does NOT run Flux or a kubelet: that the kubelet certs
-are signed by the cluster CA is infra's kubelet_serving_cert_rotation (LAB-CHECKLIST). Rung: mocked/static.
+are signed by the cluster CA is infra's node_baseline.kubelet_server_tls (LAB-CHECKLIST). Rung: mocked/static.
 Usage: python3 scripts/dev/test-kubelet-verified-tls.py   (needs kubectl and PyYAML)
 """
 import os

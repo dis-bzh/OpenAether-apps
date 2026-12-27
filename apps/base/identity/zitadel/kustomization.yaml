@@ -10,6 +10,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - externalsecrets.yaml
+  - pat-escrow.yaml
   - helmrelease.yaml
   - httproute.yaml
   - networkpolicy.yaml

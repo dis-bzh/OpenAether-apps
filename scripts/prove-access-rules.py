@@ -316,10 +316,11 @@ def rx(pattern):
 
 
 ROLES = ("backup-snapshot", "cert-manager-pki", "external-secrets-read", "openaether-admin", "openaether-breakglass",
-         "openaether-reader", "secret-seeder", "openaether-bootstrap")
+         "openaether-reader", "secret-seeder", "zitadel-pat-escrow", "openaether-bootstrap")
 NOT_BOOTSTRAP = ROLES[:-1]  # the bootstrap identity is root-equivalent by design (its own file says so)
 SELF = "sys/(capabilities-self|wrapping/.*|tools/hash(/.*)?|leases/(renew|lookup))"
 CSR = "secret/(data|metadata|delete|undelete|destroy)/pki/intermediate-csr/?"
+PAT = "secret/(data|metadata)/zitadel/iam-admin-pat"
 
 # (rule, identities, capabilities, forbidden paths, except). "No path of `forbidden`, other than `except`, gives a capability."
 CLAIMS = [
@@ -330,7 +331,7 @@ CLAIMS = [
     ("in sys/, writes nothing but the root-token generation", ["openaether-breakglass"], WRITE, "sys/.*",
      f"({SELF}|sys/generate-root-token/(attempt|update))"),
     ("cannot create a token or change an auth role", NOT_BOOTSTRAP, WRITE, "auth/.*", "auth/token/(renew|revoke)-self"),
-    ("cannot write to the PKI at all", ["backup-snapshot", "external-secrets-read", "openaether-breakglass", "openaether-reader", "secret-seeder"],
+    ("cannot write to the PKI at all", ["backup-snapshot", "external-secrets-read", "openaether-breakglass", "openaether-reader", "secret-seeder", "zitadel-pat-escrow"],
      WRITE, "pki/.*", None),
     ("in the PKI, writes nothing but the intermediate import, issue, revoke and tidy", ["openaether-admin"], WRITE, "pki/.*",
      "pki/(intermediate/(generate/.*|set-signed)|(issue|sign)/openaether|revoke|tidy)"),
@@ -342,6 +343,9 @@ CLAIMS = [
     ("cannot read, overwrite or delete a secret value", ["secret-seeder"], ("read", "update", "patch", "delete", "list", "scan"), "secret/data/.*", None),
     ("creates secrets only under backup/, observability/ and audit/", ["secret-seeder"], WRITE, "secret/.*",
      "secret/data/(backup|observability|audit)/.*"),
+    ("cannot read Zitadel's break-glass token", [r for r in NOT_BOOTSTRAP if r not in ("openaether-admin", "zitadel-pat-escrow")], ("read",), "secret/data/zitadel/iam-admin-pat/?", None),
+    ("in secret/, reaches nothing but Zitadel's break-glass token", ["zitadel-pat-escrow"], CAPS, "secret/.*", PAT),
+    ("cannot delete that token", ["zitadel-pat-escrow"], ("delete",), "secret/.*", None),
     ("even bootstrap cannot seal, rekey, rotate, generate a root token, read raw storage, touch the audit or create a token", ["openaether-bootstrap"], CAPS,
      "(sys/(seal|step-down|rekey/.*|rekey-recovery-key/.*|rotate(/.*)?|generate-root.*|raw/.*|storage/raft/.*|audit.*)|auth/token/create.*)", None),
 ]
