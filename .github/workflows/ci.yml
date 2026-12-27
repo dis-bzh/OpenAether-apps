@@ -182,6 +182,8 @@ jobs:
         run: python3 -I scripts/dev/test-cnpg-archive-generation.py
       - name: "A missing or empty cluster-identity replica key does not null the ObjectStores (lab 25, D9)"
         run: python3 -I scripts/dev/test-cnpg-identity-defaults.py
+      - name: Rules drawn from past bugs, and each one finding its bug in the release that had it
+        run: python3 -I scripts/dev/past-bugs.py
 
       - name: "The restore tests stay scratch: RBAC, quota, ObjectStores, Jobs, exporter (0.4.0 M3)"
         run: python3 -I scripts/dev/test-restore-test-brick.py
