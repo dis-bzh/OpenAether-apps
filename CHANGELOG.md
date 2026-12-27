@@ -17,13 +17,14 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
+### Added
+
+- **Access rules proved by a solver** (`scripts/prove-access-rules.py`, Z3, in CI; scope and limits in `docs/access-proofs.md`). 46 rules hold for any request in the model: who is caught using the `openbao-ca` and `cnpg-ca` issuers or External Secrets objects, and what each OpenBao identity can never do. **It found a gap:** Kyverno never looks at `kube-system`, `kube-public`, `kube-node-lease` and `kyverno`, so a certificate asked there from `openbao-ca` is neither reported nor, in Enforce, refused. Rung: the model against the Kyverno CLI 1.19.1 and a real OpenBao 2.7.1 (no difference), the gap read once on a real Kyverno behind a k3s API server. No manifest changes.
+- **Three rules drawn from past bugs, blocking in CI** (`scripts/dev/past-bugs.py`, job `Platform contracts`; OpenAether-infra has seven more). New: no field renders as a YAML null, which a schema refuses, whichever optional cluster values are missing or empty, over every profile, each opt-in component alone and all together (the defect of #270). Each rule is then run on the release that had its bug and must find it there: `commit: null` in 0.6.0, OpenBao not waiting for Istio in 0.1.0 (#38), the secret store open to any namespace in 0.2.0. The last two are existing checks, so only their replay is new. Rung: mocked, kustomize renders and an emulated Flux substitution compared once with `flux build` 2.10.2; no cluster ran for this.
+
 ### Security
 
 - **Forgejo 15.0.11 to 15.0.13 (chart 17.3.2 to 17.3.4), CVE-2026-60002 (OpenSSH client)** (#267). The image scan reads 0 fixable CRITICAL; the chart diff is `Chart.yaml` only. The VEX statement for CVE-2026-123158 on Forgejo is dropped, the new image no longer matches it. Rung: local Docker (same volume, 15.0.11 then 15.0.13: data kept, push, clone and `/metrics` token checked, and back). **Not proven:** the CNPG database and the chart on a cluster; the upstream notes were not read. The forge is off by default; turning it on means a restart of the forge at the upgrade. Longhorn stays red (#268): 1.13.1 carries the same samba libraries, no fixed stable image exists.
-
-### Added
-
-- **Three rules drawn from past bugs, blocking in CI** (`scripts/dev/past-bugs.py`, job `Platform contracts`; OpenAether-infra has seven more). New: no field renders as a YAML null, which a schema refuses, whichever optional cluster values are missing or empty, over every profile, each opt-in component alone and all together (the defect of #270). Each rule is then run on the release that had its bug and must find it there: `commit: null` in 0.6.0, OpenBao not waiting for Istio in 0.1.0 (#38), the secret store open to any namespace in 0.2.0. The last two are existing checks, so only their replay is new. Rung: mocked, kustomize renders and an emulated Flux substitution compared once with `flux build` 2.10.2; no cluster ran for this.
 
 ### Fixed
 
