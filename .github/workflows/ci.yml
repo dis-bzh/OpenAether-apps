@@ -309,6 +309,16 @@ jobs:
           KYVERNO="$d/kyverno" python3 -I scripts/dev/test-cnpg-profiles.py
           python3 -I scripts/dev/test-cnpg-profiles.py --selftest
           python3 -I scripts/dev/test-database-profiles-doc.py
+          # The solver's model of the namespace policies answers like this CLI (docs/access-proofs.md).
+          python3 scripts/dev/test-prove-access-rules.py --kyverno "$d/kyverno"
+
+      # For ANY request, not for chosen ones: who may use the internal CAs, and what each OpenBao identity can never do.
+      # No `-I`: pip puts z3 in the runner's user site, which isolated mode does not read.
+      - name: The access rules are proved by a solver, and each proof is seen to fail (docs/access-proofs.md)
+        run: |
+          set -euo pipefail
+          python3 scripts/prove-access-rules.py
+          python3 scripts/dev/test-prove-access-rules.py
 
       - name: Vendored upstream dumps match their recorded sha256 (critic, static)
         run: |
@@ -636,6 +646,12 @@ jobs:
           rc=0; ./scripts/dev/test-openbao-bootstrap.sh > bootstrap-test.out 2>&1 || rc=$?
           cat bootstrap-test.out
           [ "$rc" -eq 0 ] && grep -qE '^[0-9]+ passed, 0 failed$' bootstrap-test.out
+
+      # The solver's model of the policies against a real OpenBao, around every rule (docs/access-proofs.md).
+      - name: The proved model answers like a real OpenBao
+        run: |
+          pip install -r scripts/ci-requirements.txt
+          python3 scripts/dev/test-prove-access-rules.py --openbao
 
       # The daily check that the seal-key escrow was attested: the shipped script against stubbed ConfigMaps, on this
       # host and under the CronJob's own image. CI=true makes a skipped image run a failure.
