@@ -218,10 +218,8 @@ jobs:
               ;;
           esac
 
-  # Not on the publish event: `inventory` is skipped there, and a matrix built from the output of a skipped job is
-  # not left to chance (the run started by the publish must not turn red on its own matrix).
-  # An issue is keyed by image AND tag: once the tag is bumped nothing scans it again, so no passing scan closes it (five
-  # stayed open after 0.6.1). Only from the default branch: another ref deploys another set.
+  # An issue is keyed by image AND tag: once the tag is bumped nothing scans it again, so no passing scan closes it
+  # (five stayed open after 0.6.1). Only from the default branch: another ref deploys another set.
   prune-issues:
     name: Close the issues of replaced images
     needs: inventory
@@ -249,6 +247,8 @@ jobs:
           printf '%s' "$IMAGES" >"$RUNNER_TEMP/images.json"
           scripts/ops/vuln-issue.sh prune "$RUNNER_TEMP/images.json" "$RUN_URL"
 
+  # Not on the publish event: `inventory` is skipped there, and a matrix built from the output of a skipped job is
+  # not left to chance (the run started by the publish must not turn red on its own matrix).
   scan-images:
     name: Scan ${{ matrix.image }}
     needs: inventory
