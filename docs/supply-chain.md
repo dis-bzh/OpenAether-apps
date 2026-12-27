@@ -122,7 +122,7 @@ the six SLE images. `.github/trivy-ignore.yaml` stays as an empty file because `
   passes on its last day and fails from the next one, because Trivy does not read the dates of OpenVEX.
   Whether Trivy matches a product is only seen by scanning the image: `trivy image --config .github/trivy-image-vex.yaml <ref>`.
 - **Failing scans are announced:** a failed scan opens, or comments on, one issue `[vuln] <image>` and closes it when the
-  scan passes (`scripts/ops/vuln-issue.sh`); an expired waiver does the same under `[vuln] VEX statements`. Before, a red
+  scan passes (`scripts/ops/vuln-issue.sh`), or, on the weekly run of `main`, when the image and tag are no longer in the inventory; an expired waiver does the same under `[vuln] VEX statements`. Before, a red
   run was the only signal. Each `gh` call of the script is tried three times (5 s, then 10 s apart) before the step fails: a
   single 503 on `gh issue close` turned a clean weekly scan red on 2026-11-03 (#209). HIGH findings are still not scanned. Only a scan that wrote a report does this. A scan that
   did not run (a pull refused or rate limited, #197; no report on disk) is **only a red job**: it fails with a message

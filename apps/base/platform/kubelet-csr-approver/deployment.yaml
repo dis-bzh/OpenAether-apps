@@ -1,8 +1,8 @@
 # Signs off the kubelets' serving certificates (apps #93). The controller approves a request only when it comes from
 # system:node:<name>, its subject is that same name, its one DNS name starts with <name> and matches PROVIDER_REGEX,
 # every IP is inside PROVIDER_IP_PREFIXES, and it asks for at most MAX_EXPIRATION_SEC. Anything else is DENIED.
-# NODE_NAME_PREFIX and NODE_CIDRS come from cluster-identity (OpenAether-infra, node_baseline.kubelet_server_tls). Their
-# defaults match no node: a cluster that does not publish them gets denials, never a blanket approval.
+# NODE_NAME_PREFIX and NODE_CIDRS come from cluster-identity (OpenAether-infra, node_baseline.kubelet_server_tls).
+# Their defaults match no node: a cluster that does not publish them gets denials, never a blanket approval.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
