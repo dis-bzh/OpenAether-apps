@@ -32,7 +32,8 @@ changes are an exemption by pod name in four Kyverno policies for a namespace th
    snapshot object is stored: that is the acknowledgement, and the only thing that moves the position.
 3. **The sink is the cursor.** At start the shipper reads the last `oa-pos` back (up to 8 days of repositories). No local state outlives the pod.
 4. A rotated file is finished with an `eof` chunk. A file that disappeared before it was shipped becomes an explicit `oa-gap` snapshot.
-5. restic runs with `--no-lock`: the shipper's key pair needs **no delete right**, and the bucket is object-locked.
+5. restic runs with `--no-lock`, but `restic backup` still takes and removes its own lock: the shipper's key pair deletes under
+   `<prefix>/*/locks/*` **and nowhere else**, and the bucket is object-locked.
 6. The buffer when the sink is down is **the apiserver's own rotated files** on the node, not a copy: how long an outage the node absorbs is
    decided by the apiserver's rotation settings (read them in the lab, criterion 7 of the infra design). The shipper's own disk use is bounded
    (`emptyDir` 384 MiB, a chunk of at most 16 MiB).
@@ -50,8 +51,25 @@ components:
   # - ../components/audit-log-sink-secondary   # audit_sink_placement = both
 ```
 
-`audit-log-collector` (alloy-audit to Loki) is independent; most clusters want both. Rollback: remove the line. What is already in the sink
-stays (it is locked).
+The paths above are for a cluster whose root Flux Kustomization points at an overlay of its own (a private instance repository). A cluster that
+follows this repository directly runs `./apps/flux/<cluster_role>`, which it cannot edit: add the component to the root Kustomization instead.
+
+```sh
+kubectl -n flux-system patch kustomizations.kustomize.toolkit.fluxcd.io openaether-platform --type merge \
+  -p '{"spec":{"components":["../components/audit-log-sink"]}}'
+kubectl -n flux-system get kustomizations.kustomize.toolkit.fluxcd.io | grep audit-sink   # both Ready
+```
+
+- The path is relative to `spec.path`. A merge patch **replaces the whole list**: name every component the cluster uses.
+- **It is a live patch.** No tfvar declares it, `cluster-up` neither sets nor reverts it, and `cluster-verify` does not check it. Write it in the
+  cluster's own notes, and apply it again after a rebuild or a recovery.
+- This is how the 0.6.0 labs turned the sink on (Scaleway and OVH, 2026-12): first delivery 4 min 27 s and 7 min 13 s after it, once each.
+
+`audit-log-collector` (alloy-audit to Loki) is independent; most clusters want both. Rollback: remove the line, or patch `components` without it
+(`null` for none). What is already in the sink stays (it is locked).
+
+Last, the alarm that a cluster-admin cannot delete: the off-cluster watcher, with its own read-only pair (`backup-key-recipe.sh <tfvars>
+audit-sink-watch`; OpenAether-infra, `docs/audit-sink.md`, section 11.1).
 
 ## Operating it
 
