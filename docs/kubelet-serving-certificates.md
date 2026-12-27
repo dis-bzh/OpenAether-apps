@@ -5,9 +5,19 @@ not verify it. Three switches change that, **in this order** on a running cluste
 
 1. **The approver**: add `components: [../components/kubelet-csr-approver]` to the cluster's overlay. Alone it does nothing.
 2. **The kubelets** (OpenAether-infra): `node_firewall.node_cidrs` (the node subnets; `node_firewall_mode` can stay `off`)
-   and `node_baseline = { kubelet_server_tls = true }`. **Before** the kubelets restart, publish the two limits to a
-   running cluster with `task cluster-identity-sync … APPLY=1` (Talos never updates the ConfigMap of an inline manifest).
+   and `node_baseline = { kubelet_server_tls = true }`, applied by `task cluster-up`. **Before it**, publish the two limits by
+   hand, as below: `cluster-up` changes the kubelets first and writes `cluster-identity` only at its end.
 3. **The clients**: once every node has its certificate, `../components/kubelet-verified-tls`.
+
+```bash
+# before step 2, on a running cluster: the values OpenTofu will render (<cluster_name>-<environment>, and node_cidrs)
+kubectl -n flux-system patch configmap cluster-identity --type merge \
+  -p '{"data":{"NODE_NAME_PREFIX":"demo-dev","NODE_CIDRS":"10.0.0.0/22"}}'
+kubectl -n flux-system annotate --overwrite kustomization platform-kubelet-csr-approver reconcile.fluxcd.io/requestedAt="$(date +%s)"
+```
+
+**Turn step 2 off before a disaster-recovery rebuild**, and on again after it: the chain needs `kubectl exec` before the approver
+runs (`dr-restore-plan` refuses otherwise).
 
 ⚠️ With `serverTLSBootstrap` a kubelet whose request is not approved has **no certificate at all**, not a self-signed one:
 `kubectl logs`, `exec` and the scrapes of that node fail with `remote error: tls: internal error` (observed). On a fresh
