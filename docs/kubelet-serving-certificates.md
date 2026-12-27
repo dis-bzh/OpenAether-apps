@@ -6,7 +6,7 @@ not verify it. Three switches change that, **in this order** on a running cluste
 1. **The approver**: add `components: [../components/kubelet-csr-approver]` to the cluster's overlay. Alone it does nothing.
 2. **The kubelets** (OpenAether-infra): `node_firewall.node_cidrs` (the node subnets; `node_firewall_mode` can stay `off`)
    and `node_baseline = { kubelet_server_tls = true }`. **Before** the kubelets restart, publish the two limits to a
-   running cluster with `task cluster-identity-sync … -- --apply` (Talos never updates the ConfigMap of an inline manifest).
+   running cluster with `task cluster-identity-sync … APPLY=1` (Talos never updates the ConfigMap of an inline manifest).
 3. **The clients**: once every node has its certificate, `../components/kubelet-verified-tls`.
 
 ⚠️ With `serverTLSBootstrap` a kubelet whose request is not approved has **no certificate at all**, not a self-signed one:
