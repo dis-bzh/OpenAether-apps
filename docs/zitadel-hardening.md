@@ -101,7 +101,8 @@ and use it as `$PAT` above. The restored database accepts it, because the token 
 - **It must have been copied before the disaster.** Check it once after the install or the upgrade:
   `kubectl -n services-identity get pushsecret` says `Synced`. The copy is as old as the last OpenBao snapshot taken after that.
 - **On a rebuilt cluster the PushSecret says `Errored`**: its source Secret does not exist. Expected; the copy is not touched.
-- **Who can read it:** the OpenBao admin identity. `openaether-reader` is refused, the token being an instance owner.
+- **Who can read it:** the OpenBao admin identity. `openaether-reader` is refused, the token being an instance owner, and so is the
+  identity behind every ExternalSecret.
 - **To rotate it**, create a new token for `iam-admin` in the console, write it in the Secret `iam-admin-pat` (key `pat`), or
   straight in OpenBao on a rebuilt cluster, then delete the old token in the console.
 - **A cluster rebuilt before this change has no copy.** A human IAM_OWNER creates a machine user and a token in the console, then

@@ -468,6 +468,7 @@ expect "escrow can not write the masterkey"      '403'     "$(rq "$T/tok-zitadel
 expect "admin reads the PAT"                     '200'     "$(rq "$T/tok-openaether-admin" GET  /v1/secret/data/zitadel/iam-admin-pat)"
 expect "reader can not read the PAT"             '403'     "$(rq "$T/tok-openaether-reader" GET  /v1/secret/data/zitadel/iam-admin-pat)"
 expect "reader can not read it with a final slash" '403'   "$(rq "$T/tok-openaether-reader" GET  /v1/secret/data/zitadel/iam-admin-pat/)"
+expect "ESO can not read the PAT"                '403'     "$(rq "$T/tok-external-secrets-read" GET  /v1/secret/data/zitadel/iam-admin-pat)"
 expect "ESO reads a secret"                      '200'     "$(rq "$T/tok-external-secrets-read" GET  /v1/secret/data/grafana/admin)"
 expect "ESO can not write"                       '403'     "$(rq "$T/tok-external-secrets-read" POST /v1/secret/data/grafana/admin "$KV")"
 expect "break-glass can not read a secret"       '403'     "$(rq "$T/tok-openaether-breakglass" GET  /v1/secret/data/grafana/admin)"
