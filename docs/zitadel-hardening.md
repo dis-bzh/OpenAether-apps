@@ -110,7 +110,9 @@ and use it as `$PAT` above. The restored database accepts it, because the token 
 
 Rung: a real Zitadel and PostgreSQL in containers (`scripts/dev/test-zitadel-config.sh`: dump, restore in an empty server, setup
 again, the old token still owner), the push with the real External Secrets and OpenBao on a local Kubernetes (created, rotated, kept
-when the Secret or the PushSecret is deleted). **Not run:** a rebuild by the DR chain that ends with this token, and the rotation.
+when the Secret or the PushSecret is deleted). On a real cloud (Scaleway,
+2026-12-27, n = 1): cluster destroyed and rebuilt by the DR chain, the same token read from OpenBao and accepted by an
+instance-level call. **Not run:** the rotation.
 
 ## Grafana
 

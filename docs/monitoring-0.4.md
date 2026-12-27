@@ -74,6 +74,9 @@ Added with `CnpgContinuousArchivingFalse` (infra #430) and UNVERIFIED: `kube_cnp
 library on sample Clusters (False, True, no condition), not run by a real kube-state-metrics. Read it on a cluster with CNPG: one series
 per Cluster, `continuous_archiving="True"` on a healthy one, the other kube-state-metrics series still there, and no `failed to create metrics factory` in its log.
 
+Added with `KubeletServingCertificateNotApproved` (apps #93) and UNVERIFIED: `kube_certificatesigningrequest_condition{certificatesigningrequest,signer_name,condition}`
+(kube-state-metrics; read in its 2.20.0 source: one series per condition, 0 while the request waits).
+
 Added with the audit sink (infra #318) and UNVERIFIED, read only with the opt-in component `audit-log-sink` on: `oa_audit_sink_ok{sink}`,
 `oa_audit_sink_last_check_timestamp_seconds{sink}`, `oa_audit_sink_nodes{sink}` and `oa_audit_sink_last_object_age_seconds{sink,node}` (exported by
 `audit-sink-check`, scraped on 9101; the age is computed at each scrape from the LastModified of the newest snapshot object). Read them with
