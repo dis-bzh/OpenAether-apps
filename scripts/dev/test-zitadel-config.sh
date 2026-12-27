@@ -2,6 +2,7 @@
 # The Zitadel configuration of apps/base/identity/zitadel, run through the REAL Zitadel (the pinned chart's appVersion
 # in a container, against a real PostgreSQL), on what the manifests really produce: the HelmRelease values through
 # the chart, and the ExternalSecret template filled in. It answers what a manifest check cannot:
+#   - the init Job works on a database as CNPG creates it, with the shipped role;
 #   - upstream's first admin (zitadel-admin / Password1!) really logs in WITHOUT the change, and does not WITH it;
 #   - the first-admin password the bootstrap generates is accepted by the 15-character policy;
 #   - the instance policies (complexity, lockout, MFA, no self-registration, token lifetimes) land on a new instance;
@@ -64,6 +65,9 @@ for k in ("DefaultInstance", "SystemDefaults", "Log", "LogStore"):
     base.pop(k, None)
 base["FirstInstance"]["Org"].pop("Human", None)
 yaml.safe_dump(base, open(f"{w}/cfg-baseline.yaml", "w"))
+noexist = yaml.safe_load(cfg)
+noexist["Database"]["Postgres"]["Admin"].pop("ExistingDatabase", None)
+yaml.safe_dump(noexist, open(f"{w}/cfg-noexist.yaml", "w"))
 noverif = yaml.safe_load(cfg)
 noverif["SystemDefaults"]["PasswordHasher"].pop("Verifiers")
 yaml.safe_dump(noverif, open(f"{w}/cfg-noverif.yaml", "w"))
@@ -79,8 +83,8 @@ Database:
     Host: $NET-pg
     Port: 5432
     Database: zitadel
-    User: {Username: zitadel, Password: dbpass, SSL: {Mode: disable}}
-    Admin: {Username: postgres, Password: postgres, SSL: {Mode: disable}}
+    User: {SSL: {Mode: disable}}
+    Admin: {SSL: {Mode: disable}}   # user, password and database stay the shipped ones: a superuser here hid the 0.6.0 defect
 SystemAPIUsers:
   login-client:
     Path: /secrets/login-client/tls.crt
@@ -95,7 +99,18 @@ pg_up() {
   # PostgreSQL 17.11, by digest: a test fixture, not what the platform runs (CNPG's own image).
   docker run -d --name "$NET-pg" --network "$NET" -e POSTGRES_PASSWORD=postgres \
     postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 >/dev/null
-  for _ in $(seq 40); do docker exec "$NET-pg" pg_isready -U postgres >/dev/null 2>&1 && return 0; sleep 1; done; return 1
+  # Over TCP: the image's first, socket-only server answers before its restart.
+  for _ in $(seq 40); do docker exec "$NET-pg" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && break; sleep 1; done
+  # What CNPG 1.31 leaves after initdb (restrictInitialDatabases, then bootstrap.initdb and managed.roles of cnpg/cluster.yaml).
+  docker exec -i "$NET-pg" psql -qv ON_ERROR_STOP=1 -U postgres <<'SQL'
+REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+CREATE ROLE zitadel LOGIN CREATEDB PASSWORD 'dbpass';
+CREATE DATABASE zitadel OWNER zitadel;
+SQL
+}
+zinit() { # CONFIG: the chart's init Job alone, on the database as CNPG leaves it
+  docker run --rm --network "$NET" -v "$W:/w:ro" "$IMAGE" init --config "/w/$1" --config /w/secret-nopw.yaml --config /w/override.yaml >"$W/init.log" 2>&1
 }
 zit() { # start|start-from-init CONFIG SECRET [docker args]
   local cmd="$1" cfg="$2" sec="$3"; shift 3
@@ -128,6 +143,14 @@ login() {
 ADMIN='zitadel-admin@zitadel.localhost'
 policy() { api "$A/admin/v1/policies/$1" | jq -r ".policy.$2 // \"unset\""; }
 sql() { docker exec "$NET-pg" psql -U postgres -d zitadel -Atc "$1"; }
+
+echo "=== the init Job on a database as CNPG 1.31 creates it"
+pg_up || { bad "no PostgreSQL"; exit 1; }
+if zinit cfg-noexist.yaml; then bad "init without ExistingDatabase succeeds: the test no longer shows the 0.6.0 defect"
+elif grep -q 'permission denied for database' "$W/init.log"; then ok "without ExistingDatabase, init is refused on the postgres database (0.6.0 and 0.6.1, reproduced)"
+else bad "init failed for another reason: $(tail -3 "$W/init.log")"; fi
+zinit cfg.yaml && ok "with the shipped values, init succeeds" || bad "init with the shipped values: $(tail -3 "$W/init.log")"
+zinit cfg.yaml && ok "...and again on the initialised database (the next Helm upgrade)" || bad "second init: $(tail -3 "$W/init.log")"
 
 # ── 2. upstream's defaults: the finding, reproduced ──────────────────────────────────────────────────────────
 echo "=== an instance created from the manifests as they were (no first-admin password, no policies)"

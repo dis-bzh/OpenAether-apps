@@ -3,3 +3,6 @@
 pyyaml==6.0.3
 yamllint==1.38.0
 jmespath==1.0.1
+# The solver of scripts/prove-access-rules.py. Three numbers on purpose: pip reads the release's fourth (a zero) as equal, and
+# four would match the public-IPv4 rule of .gitleaks-envdata.toml.
+z3-solver==5.5.0

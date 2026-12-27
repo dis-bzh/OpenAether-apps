@@ -16,7 +16,7 @@ status line. What is still open (apps #176) is in "What is NOT delivered".
 
 ## What is delivered
 
-- **Forgejo 15.0.11** (LTS, end of support 2027-07-15, `docs/eol-calendar.yaml`), from the chart `forgejo-helm` 17.3.2, a single replica
+- **Forgejo 15.0.13** (LTS, end of support 2027-07-15, `docs/eol-calendar.yaml`), from the chart `forgejo-helm` 17.3.4, a single replica
   with its repositories on a 10 Gi `longhorn-x2-rwo` volume, in the namespace `services-git` (outside the mesh, a `CiliumNetworkPolicy`
   of its own), reached at `https://forge.openaether.local` through the shared Gateway (HTTPS only; no SSH).
 - **`forgejo-db`**, its PostgreSQL: a CNPG Cluster of 3 instances in `foundation-databases`, built from what `grafana-db` is in this
@@ -284,6 +284,20 @@ target. What it does not cover, precisely:
 
 **Change (0.4.0, owner decision 2026-10-27): the platform sets `node-down-pod-deletion-policy` to `delete-both-statefulset-and-deployment-pod`**, with the mechanism, the evidence on what reaches an upgraded cluster, the side effects and the one-line check in [`resilience.md`](resilience.md), "Longhorn: node-down-pod-deletion-policy". Until lab 28, **the figures were 341-372 s measured with the default and 128 s measured with the setting applied by hand, and the shipped path itself was UNVERIFIED.** Lab 28 (OVH, a NOMINAL 3 CP + 6 W cluster, each drill an INCIDENT by design) ran it with the shipped setting: the forge was away 154, 155 and 169 s for three partitions of its node, 85, 115, 116, 126 and 169 s for five hard reboots of its node and 125 s for a simultaneous hard reboot of its whole zone (three nodes), with every acknowledged push present. (The lab's summary line counts four hard cuts, 116, 125, 126 and 169 s; two later stale-lock runs also cut the forge's node and are counted here.) Lab 28B repeated it on Scaleway with the shipped setting (INCIDENT drills on a NOMINAL cluster): away 178 and 174 s for two graceful zone power-offs and 145 s for a partition (3 CP + 6 W), 134 s for a graceful node power-off (3 CP + 7 W), every acknowledged push present. The push gap and the volume stay a single-replica design: the forge is away for this long on a node or zone loss.
 
+## Updating the forge: 15.0.11 to 15.0.13, chart 17.3.2 to 17.3.4 (apps #267)
+
+**Rung: rendered, scanned, and run in local Docker (2026-12-27, SQLite, one container). No cluster has run it.**
+
+- **Why.** OpenSSH client CVE-2026-60002. Trivy 0.69.3, CRITICAL with a fix, `linux/amd64`: 15.0.11 red, 15.0.12 still red, **15.0.13 none** (OpenSSH
+  10.2_p1-r2). The VEX statement for CVE-2026-123158 goes with it: 15.0.13 no longer matches.
+- **The chart diff is `Chart.yaml` only** (`version`, `appVersion`): templates, values and schema are identical. The two hand-written images move too, so
+  after the roll the same six containers must read `15.0.13-rootless`.
+- **Run on one volume**, 15.0.11 then 15.0.13: healthy, the database version check passes, a repository pushed before is cloned after, a new push is accepted,
+  `/metrics` answers 401 without the token and 200 with it. 15.0.11 then started again on the same volume, so no schema change blocks the way back.
+- **Not read:** the upstream release notes of 15.0.12 and 15.0.13 (codeberg.org refused the session). **Not run:** the CNPG database, the chart on a
+  cluster, the length of the downtime (Recreate; 50.3 s for the previous update).
+- **Pin, to compare with what runs:** `15.0.13-rootless` index `sha256:cbc61d715e12a8306ec1d97f9a518ac030a620abceef8f1f41c035f7444cfa15`.
+
 ## Updating the forge: 15.0.10 to 15.0.11, chart 17.3.1 to 17.3.2 (apps #179)
 
 **Rung: read offline and rendered on 2026-11-04; then run on two proof clusters (lab 34, Scaleway, 3 CP + 6 W, n=1, the moving branch ref, not a tag): the move from 15.0.10 on cluster A (six of six containers on the new image) and a fresh install on cluster B.** What was read, on 2026-11-04:
@@ -418,7 +432,7 @@ The volume's backup and its restore are in "The recurring backup of the reposito
   measured with Kubernetes' 300 s default toleration; 341-372 s with the 30 s toleration and Longhorn's default policy; 128 s with the policy set,
   measured once with the setting applied by hand; 85 to 178 s in labs 28 and 28B with the shipped policy (INCIDENT drills, 3 CP + 6 W, one on 3 CP + 7 W):
   see "How long the forge is away"); the cluster and Flux keep running.
-- Image **digest pinning** (the image is the chart's `appVersion` tag, `15.0.11-rootless`, bumped with the chart; the two lock-cleaner images are written by hand and bumped with it).
+- Image **digest pinning** (the image is the chart's `appVersion` tag, `15.0.13-rootless`, bumped with the chart; the two lock-cleaner images are written by hand and bumped with it).
 - **Backups.** (a) The database and the volume are not backed up at the same instant: the window, and how to narrow it by recovering the database to
   the time of the volume's backup, are written above (UNVERIFIED). (b) `forgejo-db` is not in the restic `pg_dump` (`cronjob.yaml`), the canary, or the
   restore tests (`restore_cnpg.py`, `cnpg-recovery-restore-test`), which know `zitadel-db` and `grafana-db`; no restore of `forgejo-db` has been
