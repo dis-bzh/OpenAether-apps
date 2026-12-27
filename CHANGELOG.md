@@ -17,6 +17,10 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
+### Added
+
+- **Access rules proved by a solver** (`scripts/prove-access-rules.py`, Z3, in CI; scope and limits in `docs/access-proofs.md`). 46 rules hold for any request in the model: who is caught using the `openbao-ca` and `cnpg-ca` issuers or External Secrets objects, and what each OpenBao identity can never do. **It found a gap:** Kyverno never looks at `kube-system`, `kube-public`, `kube-node-lease` and `kyverno`, so a certificate asked there from `openbao-ca` is neither reported nor, in Enforce, refused. Rung: the model against the Kyverno CLI 1.19.1 and a real OpenBao 2.7.1 (no difference), the gap read once on a real Kyverno behind a k3s API server. No manifest changes.
+
 ## [0.6.1] — 2026-12-25
 
 Security fix release of 0.6.0 (pairs with OpenAether-infra 0.6.1), plus a fix for a cluster with `git_ref` and no `git_commit`, which deployed nothing in 0.5.2 and 0.6.0 (workaround there: set `git_commit`). Proof: local Talos-in-Docker run and one Scaleway lab on the merged head (cert-manager, External Secrets and cluster-api-operator reached Ready through Flux; kube-state-metrics 9.2.0 was installed by hand with Helm, not by Flux). Not proven: CNPG and observability through Flux in that lab (OpenBao not seeded), a CAPI provider update on an installed provider. Still red, no fixed image found: Forgejo (#267) and Longhorn (#268). No guarantee and no support.
