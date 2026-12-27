@@ -17,6 +17,15 @@ depuis (#86 côté infra) : ses tâches sont des issues GitHub, ses pièges sont
 
 ## [Unreleased]
 
+### Security
+
+- **Forgejo 15.0.11 to 15.0.13 (chart 17.3.2 to 17.3.4), CVE-2026-60002 (OpenSSH client)** (#267). The image scan reads 0 fixable CRITICAL; the chart diff is `Chart.yaml` only. The VEX statement for CVE-2026-123158 on Forgejo is dropped, the new image no longer matches it. Rung: local Docker (same volume, 15.0.11 then 15.0.13: data kept, push, clone and `/metrics` token checked, and back). **Not proven:** the CNPG database and the chart on a cluster; the upstream notes were not read. The forge is off by default; turning it on means a restart of the forge at the upgrade. Longhorn stays red (#268): 1.13.1 carries the same samba libraries, no fixed stable image exists.
+
+### Fixed
+
+- **The `[vuln]` issue of a replaced image closes by itself.** The title holds the tag, so after a bump no scan ever closed it (five stayed open after 0.6.1). The weekly `SBOM` run on `main` now closes the issues whose image is no longer in the inventory (`vuln-issue.sh prune`); an empty or broken inventory closes nothing. Rung: mocked (`test-vuln-issue.sh`); the job has not run on GitHub.
+- **Docs: how to turn the audit sink on for a cluster that follows this repository directly.** The page only gave an overlay such a cluster does not have; the labs patched `spec.components` of the root Kustomization, which is now written with its limits (a live patch, not declared or verified). The page also no longer says the shipper's pair needs no delete right: it deletes restic's own locks.
+
 ## [0.6.1] — 2026-12-25
 
 Security fix release of 0.6.0 (pairs with OpenAether-infra 0.6.1), plus a fix for a cluster with `git_ref` and no `git_commit`, which deployed nothing in 0.5.2 and 0.6.0 (workaround there: set `git_commit`). Proof: local Talos-in-Docker run and one Scaleway lab on the merged head (cert-manager, External Secrets and cluster-api-operator reached Ready through Flux; kube-state-metrics 9.2.0 was installed by hand with Helm, not by Flux). Not proven: CNPG and observability through Flux in that lab (OpenBao not seeded), a CAPI provider update on an installed provider. Still red, no fixed image found: Forgejo (#267) and Longhorn (#268). No guarantee and no support.
