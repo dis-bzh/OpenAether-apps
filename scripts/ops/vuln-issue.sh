@@ -4,6 +4,8 @@
 # (the workflow token, `issues: write`) and GH_REPO or --repo from the checkout.
 #   vuln-issue.sh open  KEY BODYFILE [RUN_URL]   open the issue, or comment on the open one (BODYFILE not empty)
 #   vuln-issue.sh close KEY [RUN_URL]            close the open issue with a comment (nothing to do if none)
+#   vuln-issue.sh prune LISTFILE [RUN_URL]       close the issues of images that are no longer deployed: LISTFILE is the JSON
+#                                                array of scanned images. The key holds the tag, so a bump orphans its issue.
 set -euo pipefail
 # A transient API error (a 503 on `gh issue close` turned a clean scan red, #209) is retried: three attempts, with
 # GH_RETRY_SLEEP seconds (default 5) times the attempt number between them. A permanent error still fails, after about 15 s.
@@ -16,7 +18,23 @@ gh_retry() {
   done
   return 1
 }
-cmd="${1:?open|close}"; key="${2:?key}"
+cmd="${1:?open|close|prune}"; key="${2:?key}"
+if [ "$cmd" = prune ]; then
+  url="${3:-}"
+  # A broken or empty list would close every issue: refuse it.
+  jq -e 'type == "array" and length > 0 and all(.[]; type == "string")' "$key" >/dev/null 2>&1 ||
+    { echo "vuln-issue.sh: '$key' is not a non-empty JSON array of images, nothing closed" >&2; exit 1; }
+  # `VEX statements` is not an image and has its own job.
+  open_issues="$(gh_retry gh issue list --state open --search '"[vuln]" in:title' --json number,title --limit 200)"
+  gone="$(jq -r --slurpfile l "$key" '.[] | select(.title | startswith("[vuln] ")) | . + {k: (.title | ltrimstr("[vuln] "))}
+    | select(.k != "VEX statements") | select(.k as $k | $l[0] | index($k) | not) | "\(.number)\t\(.k)"' <<<"$open_issues")"
+  while IFS=$'\t' read -r n k; do
+    [ -n "$n" ] || continue
+    gh_retry gh issue close "$n" --comment "No longer deployed: \`$k\` is not in the inventory of $url. The image that replaced it has its own scan." >/dev/null
+    echo "closed #$n ($k is no longer deployed)"
+  done <<<"$gone"
+  exit 0
+fi
 title="[vuln] $key"
 # Exact title match: `gh issue list --search` is a text search and returns near matches.
 number="$(gh_retry gh issue list --state open --search "\"$title\" in:title" --json number,title --limit 50 \
@@ -41,5 +59,5 @@ case "$cmd" in
       gh_retry gh issue close "$number" --comment "The scan passes again: $url" >/dev/null
       echo "closed #$number"
     fi ;;
-  *) echo "usage: $0 open|close KEY ..." >&2; exit 2 ;;
+  *) echo "usage: $0 open|close KEY ... | prune LISTFILE [RUN_URL]" >&2; exit 2 ;;
 esac

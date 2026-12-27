@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/ops/vuln-issue.sh against a stub `gh` that keeps issues in a file: one issue per key, a second failure comments,
 # a pass closes, a near-match title is not taken for the key, a missing or empty report opens and comments on nothing,
-# a transient API error (503) is retried a bounded number of times (#209).
+# a transient API error (503) is retried a bounded number of times (#209), a replaced image's issue is pruned.
 # No network. Usage: scripts/dev/test-vuln-issue.sh
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -61,4 +61,18 @@ before="$(cat "$W/log")"
 : > "$W/fails"; echo 99 > "$W/fail.issue.close"; before="$(cat "$W/log")"
 "$S" close docker.io/new/img:1 http://run/10 >/dev/null 2>&1; rc5=$?
 [ "$rc5" != 0 ] && [ "$(wc -l < "$W/fails")" = 3 ] && [ "$(cat "$W/log")" = "$before" ] && ok "a 503 that never clears fails after three attempts, not more" || bad "permanent 503: rc $rc5, $(wc -l < "$W/fails") attempts"
+# prune: the key holds the tag, so a bumped image leaves its issue open for good unless something compares with the inventory.
+rm -f "$W"/fail.*
+cat > "$W/issues.json" <<'JSON'
+[{"number":1,"title":"[vuln] quay.io/a/b:v1","state":"open"},{"number":2,"title":"[vuln] quay.io/a/b:v10","state":"open"},
+ {"number":3,"title":"[vuln] VEX statements","state":"open"},{"number":4,"title":"Longhorn is red, see [vuln] quay.io/a/b:v1","state":"open"}]
+JSON
+state() { jq -r '[.[] | .state] | join(" ")' "$W/issues.json"; }
+: > "$W/log"
+for l in '[]' '' '{"a":1}' 'not json' '[null]'; do printf '%s' "$l" > "$W/list"; "$S" prune "$W/list" http://run/11 >/dev/null 2>&1 && bad "prune accepted the list '$l'"; done
+[ "$(state)" = "open open open open" ] && ok "prune refuses an empty or broken list and closes nothing" || bad "prune on a broken list: $(state)"
+echo '["quay.io/a/b:v10","quay.io/c/d:v2"]' > "$W/list"
+"$S" prune "$W/list" http://run/12 >/dev/null
+[ "$(state)" = "closed open open open" ] && ok "prune closes the replaced tag only: not a deployed near-match, the VEX issue or a hand-written title" || bad "prune: $(state)"
+: > "$W/log"; "$S" prune "$W/list" http://run/13 >/dev/null && [ ! -s "$W/log" ] && ok "a second prune does nothing" || bad "second prune: $(cat "$W/log")"
 echo "$PASS passed, $FAIL failed"; [ "$FAIL" = 0 ]

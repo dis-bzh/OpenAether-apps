@@ -11,6 +11,7 @@
 # Use it from a cluster's own overlay (generated profiles are rewritten by pick.py, do not edit those):
 #   resources:  [../../workload]            # or the profile the cluster uses
 #   components: [../components/audit-log-sink]
+# A cluster that follows this repository directly has no overlay: spec.components of the root Kustomization (docs/audit-sink.md, "Turning it on").
 # A second sink (audit_sink_placement = both): also ../components/audit-log-sink-secondary.
 # Rollback: remove the component line; Flux prunes the two Kustomizations and what they applied (prune: true). The objects already in the
 # sink stay (they are locked); the namespace and the Secret go with the DaemonSet.
