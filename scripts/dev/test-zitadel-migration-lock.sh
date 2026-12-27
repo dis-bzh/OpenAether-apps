@@ -64,8 +64,8 @@ Database:
     Host: $NET-pg
     Port: 5432
     Database: zitadel
-    User: {Username: zitadel, Password: dbpass, SSL: {Mode: disable}}
-    Admin: {Username: postgres, Password: postgres, SSL: {Mode: disable}}
+    User: {SSL: {Mode: disable}}
+    Admin: {SSL: {Mode: disable}}   # the shipped role and database, not a superuser
 SystemAPIUsers:
   login-client:
     Path: /secrets/login-client/tls.crt
@@ -76,7 +76,13 @@ chmod 755 "$W/login"; chmod 644 "$W/login"/*
 docker network create "$NET" >/dev/null
 docker run -d --name "$NET-pg" --network "$NET" -e POSTGRES_PASSWORD=postgres \
   postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 >/dev/null
-for _ in $(seq 40); do docker exec "$NET-pg" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+for _ in $(seq 40); do docker exec "$NET-pg" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && break; sleep 1; done
+# The database and role CNPG creates (apps/base/cnpg/cluster.yaml), with the CONNECT it revokes since 1.31.
+docker exec -i "$NET-pg" psql -qv ON_ERROR_STOP=1 -U postgres <<'SQL'
+REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+CREATE ROLE zitadel LOGIN CREATEDB PASSWORD 'dbpass';
+CREATE DATABASE zitadel OWNER zitadel;
+SQL
 sql() { docker exec "$NET-pg" psql -U postgres -d zitadel -Atc "$1"; }
 export PSQL_CMD="docker exec -i $NET-pg psql -U postgres -d zitadel"
 # One setup run (the chart's setup Job: init is separate, `start-from-init` does both for the first run). TIMEOUT seconds at most.

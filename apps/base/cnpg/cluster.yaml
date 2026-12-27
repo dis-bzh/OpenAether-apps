@@ -82,8 +82,9 @@ spec:
       secret:
         name: zitadel-db-app
 
-  # Managed roles: `zitadel init` (admin==user==zitadel, no CNPG superuser) runs
-  # a `CREATE DATABASE` even when the DB already exists (created by initdb) →
+  # Managed roles: up to 0.6.1 `zitadel init` (admin==user==zitadel, no CNPG superuser) ran
+  # a `CREATE DATABASE` even when the DB already exists (created by initdb); since 0.6.2 ExistingDatabase skips it, and
+  # CREATEDB stays for a rollback →
   # it fails with `permission denied to create database (SQLSTATE 42501)` if the
   # role lacks CREATEDB. We grant CREATEDB declaratively (idempotent: since the
   # DB already exists, init detects it and moves on to schema bootstrap, owner-only).
