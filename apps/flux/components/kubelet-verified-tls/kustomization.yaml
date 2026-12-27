@@ -1,9 +1,9 @@
 # OPT-IN, off by default. Makes metrics-server and the kubelet/cAdvisor scrapes VERIFY the kubelet serving certificate
 # (drops --kubelet-insecure-tls and insecureSkipVerify) against the cluster CA. Addresses ANSSI TLS-11 / K8S-F14;
-# mocked/static.
+# mocked/static. Order of the switches: docs/kubelet-serving-certificates.md.
 #
 # ONLY enable it on a cluster whose kubelets serve certificates signed by the cluster CA: OpenAether-infra variable
-# kubelet_serving_cert_rotation = true (kubelet serverTLSBootstrap + CSR approver). On Talos' default self-signed
+# node_baseline.kubelet_server_tls = true, with the component ../kubelet-csr-approver. On Talos' default self-signed
 # kubelet
 # certificates, metrics-server and the kubelet scrapes would fail verification: `kubectl top` breaks and the targets
 # go down.

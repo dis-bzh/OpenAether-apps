@@ -1,0 +1,22 @@
+# It talks to the API server and answers the kubelet's probes, nothing else (the metrics port is not opened).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kubelet-csr-approver
+  namespace: kube-system
+spec:
+  description: "kubelet-csr-approver: ingress probes :8081, egress kube-apiserver."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: kubelet-csr-approver
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver

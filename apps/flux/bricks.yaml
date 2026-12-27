@@ -11,7 +11,7 @@ baseline:
   - namespaces                 # PSA labels + foundation-*/services-* split
   - platform-network-policies  # default-deny + allow-dns/kube-api (everything else assumes this posture)
   - flux-egress                # locks down flux-system egress
-  - platform-rbac              # oa:admins / oa:readers group bindings (inert until a named credential exists)
+  - platform-rbac              # oa:admins / oa:readers group bindings (grant nothing until a named credential exists)
 
 # Added automatically as soon as ALL their dependencies (dependsOn) are already
 # selected — never a driver for pulling in new dependencies.
