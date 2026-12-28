@@ -120,8 +120,16 @@ Commands assume `kubectl` access as an operator. Rung of this page: written, not
 
 ### NodeScrapeDown
 
-- Check: this is NodeUnreachable seen from the kubelet scrape, sooner and without kube-state-metrics (one pod in lab 21, which sat on the lost node; two now); both fire for one loss, this one first: `task cluster-node-state PROVIDER=<provider> NODE=<node>` (OpenAether-infra checkout, read-only).
-- Do: Same as NodeUnreachable (`cluster-node-recover` when the provider says running, `cluster-replace-node` when the machine is stopped or gone). Do not roll or upgrade meanwhile.
+- Check first: `kubectl get node <node>`. **Still Ready: the node is not lost, do not replace it.** With `kubelet_server_tls` on, its kubelet may have no serving certificate: `kubectl get csr | grep kubelet-serving` shows a request Pending or Denied, and `kubectl logs` on that node says `tls: internal error`. See KubeletServingCertificateNotApproved.
+- Not Ready: this is NodeUnreachable seen from the kubelet scrape, sooner and without kube-state-metrics (one pod in lab 21, which sat on the lost node; two now); both fire for one loss, this one first: `task cluster-node-state PROVIDER=<provider> NODE=<node>` (OpenAether-infra checkout, read-only).
+- Do, for a node that is not Ready: same as NodeUnreachable (`cluster-node-recover` when the provider says running, `cluster-replace-node` when the machine is stopped or gone). Do not roll or upgrade meanwhile.
+
+### KubeletServingCertificateNotApproved
+
+- Check: `kubectl get csr | grep kubelet-serving`, then `kubectl -n kube-system get pods -l app.kubernetes.io/name=kubelet-csr-approver` and `kubectl -n flux-system get kustomization platform-kubelet-csr-approver`.
+- Do: Pending: bring the approver back (resume its Kustomization, read its pods); it approves the waiting requests by itself (20 s in a lab, the kubelet not touched). Denied: read the reason, `kubectl get csr <name> -o jsonpath='{.status.conditions[0].message}'`, and correct `NODE_NAME_PREFIX` or `NODE_CIDRS` in `cluster-identity` (`docs/kubelet-serving-certificates.md`); the kubelet asks again, and a denied request stays listed for an hour. A denial you cannot explain is a node asking for a name or an address that is not its own: treat that node as suspect.
+- Do not: replace or reboot the node; approve by hand a request you have not read.
+- Reads: `kube_certificatesigningrequest_condition` (kube-state-metrics), for 5 minutes. Not seen firing on a cluster.
 
 ### NodeNotReady
 

@@ -1280,6 +1280,28 @@ tests:
         exp_alerts:
           - exp_labels: {node: w1, job: services-observability/kubelet, severity: critical, component: node}
           - exp_labels: {node: w2, job: services-observability/kubelet, severity: critical, component: node}
+  - name: a kubelet-serving request nobody approves is reported, Pending or Denied; another signer or an approved one is not
+    interval: 1m
+    input_series:
+      - series: 'kube_certificatesigningrequest_condition{certificatesigningrequest="pending", signer_name="kubernetes.io/kubelet-serving", condition="approved", pod="ksm-0"}'
+        values: '0x20 1x20'
+      - series: 'kube_certificatesigningrequest_condition{certificatesigningrequest="pending", signer_name="kubernetes.io/kubelet-serving", condition="approved", pod="ksm-1"}'
+        values: '0x20 1x20'
+      - series: 'kube_certificatesigningrequest_condition{certificatesigningrequest="denied", signer_name="kubernetes.io/kubelet-serving", condition="approved"}'
+        values: '0x20 _x20'
+      - series: 'kube_certificatesigningrequest_condition{certificatesigningrequest="ok", signer_name="kubernetes.io/kubelet-serving", condition="approved"}'
+        values: '1x40'
+      - series: 'kube_certificatesigningrequest_condition{certificatesigningrequest="ok", signer_name="kubernetes.io/kubelet-serving", condition="denied"}'
+        values: '0x40'
+      - series: 'kube_certificatesigningrequest_condition{certificatesigningrequest="person", signer_name="kubernetes.io/kube-apiserver-client", condition="approved"}'
+        values: '0x40'
+    alert_rule_test:
+      - {eval_time: 3m, alertname: KubeletServingCertificateNotApproved, exp_alerts: []}
+      - eval_time: 10m
+        alertname: KubeletServingCertificateNotApproved
+        exp_alerts:
+          - exp_labels: {severity: warning, component: node}
+      - {eval_time: 35m, alertname: KubeletServingCertificateNotApproved, exp_alerts: []}
   - name: a control plane missing from etcd is reported, and a one-node control plane is not
     interval: 1m
     input_series:

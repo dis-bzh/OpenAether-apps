@@ -55,10 +55,33 @@ spec:
             runbook_url: "https://github.com/dis-bzh/OpenAether-apps/blob/main/docs/runbooks.md#nodescrapedown"
             summary: "Node {{ $labels.node }}: its kubelet is not scraped for 3 min (kube-state-metrics may be blind)"
             description: >-
-              The kubelet of {{ $labels.node }} does not answer the scrape (NodeUnreachable comes later, from the Ready
-              condition). Same procedure as NodeUnreachable: task cluster-node-state PROVIDER=<provider>
+              The kubelet of {{ $labels.node }} does not answer the scrape. FIRST: kubectl get node {{ $labels.node }}.
+              Still Ready means the node is NOT lost, do not replace it: its kubelet has no serving certificate if
+              kubectl get csr shows a kubelet-serving request Pending or Denied (KubeletServingCertificateNotApproved).
+              Not Ready: same procedure as NodeUnreachable, task cluster-node-state PROVIDER=<provider>
               NODE={{ $labels.node }} (OpenAether-infra), then task cluster-node-recover or task cluster-replace-node.
               Do not roll or upgrade meanwhile.
+
+        # The kubelet asks well before its certificate ends, so this normally comes while the old one still serves; a
+        # new node has none meanwhile (apps #93). Silent without kubelet_server_tls: no kubelet files such a request.
+        # The metric has no node label. A denied request is listed for 1 hour.
+        - alert: KubeletServingCertificateNotApproved
+          expr: |
+            count(count by (certificatesigningrequest) (
+              kube_certificatesigningrequest_condition{condition="approved",
+                signer_name="kubernetes.io/kubelet-serving"} == 0)) > 0
+          for: 5m
+          labels:
+            severity: warning
+            component: node
+          annotations:
+            runbook_url: "https://github.com/dis-bzh/OpenAether-apps/blob/main/docs/runbooks.md#\
+              kubeletservingcertificatenotapproved"
+            summary: "{{ $value }} kubelet serving certificate request(s) not approved for 5 min"
+            description: >-
+              kubelet-csr-approver is down, or it denies them. A kubelet without a certificate stays Ready but kubectl
+              logs, exec, top and its scrape fail (NodeScrapeDown): restart the approver, do not replace the node.
+              kubectl get csr, then kubectl -n kube-system get pods -l app.kubernetes.io/name=kubelet-csr-approver.
 
         # A failure domain (zone) none of whose kubelets answers the scrape. Built on the kubelet scrape (the zone label
         # is copied from the Node by the VMNodeScrape) and NOT on kube-state-metrics: lab 21 showed kube-state-metrics,
@@ -80,7 +103,8 @@ spec:
             runbook_url: "https://github.com/dis-bzh/OpenAether-apps/blob/main/docs/runbooks.md#failuredomainlost"
             summary: "Zone {{ $labels.topology_kubernetes_io_zone }}: no kubelet answers"
             description: >-
-              No node of the zone answers the kubelet scrape: a provider incident in that zone, or a power-off.
+              No node of the zone answers the kubelet scrape: a provider incident in that zone, or a power-off. If
+              kubectl get nodes still says Ready, see KubeletServingCertificateNotApproved instead.
               Check the provider status first, then task failure-domain-check PROVIDER=<provider> from the
               OpenAether-infra checkout. Do not replace the nodes of a zone that the provider says is down.
 

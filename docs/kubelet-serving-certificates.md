@@ -28,7 +28,7 @@ kubectl get csr --sort-by=.metadata.creationTimestamp | grep kubelet-serving    
 kubectl get csr <name> -o jsonpath='{.status.conditions[0].message}'                # why one was denied
 ```
 
-A denied kubelet files a new request by itself, so a wrong limit is repaired by fixing the limit. Roll back in the reverse order.
+If the approver stops, `KubeletServingCertificateNotApproved` says so (`docs/runbooks.md`). A denied kubelet files a new request by itself, so a wrong limit is repaired by fixing the limit. Roll back in the reverse order.
 
 ## What is approved
 
@@ -47,5 +47,9 @@ Verified TLS then protects against a machine that is not a node, not against a n
 Local Kubernetes 1.37 (kind, 1 control plane + 1 worker, 2026-12-27), not Talos and without Cilium: the image and the RBAC
 of the brick, `scripts/dev/probe-kubelet-csr-approver.sh` 8/8 (one valid request approved, seven wrong ones refused), both
 kubelets served a certificate that verifies against the cluster CA, and `kubectl logs` failed before the approval and
-worked after. Static: `scripts/dev/test-kubelet-csr-approver.py`. **Not run:** Talos, the network policy, the Flux
-substitution, a certificate rotation, `kubelet-verified-tls` on top.
+worked after. Static: `scripts/dev/test-kubelet-csr-approver.py`.
+
+Real cloud (Scaleway, Talos, Cilium, 3 control planes + 3 workers, 2026-12-27, n = 1): the order above on a running cluster, 6
+certificates of 6 verified, 0 to 2 failed `kubectl logs` per node at one read a second; `kubelet-verified-tls` with every target up;
+a forced renewal approved with nobody there. With the approver at 0 the node stayed Ready but `logs`, `exec` and `top` failed on it,
+and it healed 20 s after the approver was back. **Not run:** another provider, a renewal at the real end of a certificate.
